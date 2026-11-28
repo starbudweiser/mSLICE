@@ -219,7 +219,7 @@ private struct DialogueList: View {
     }
 
     private func row(_ l: DialogueLine) -> some View {
-        let on = dialogues.selected == l.id, editing = dialogues.editing == l.id
+        let on = dialogues.selected == l.id || dialogues.multi.contains(l.id), editing = dialogues.editing == l.id
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(Fmt.time(l.start)).font(.system(size: 10.5, weight: .medium).monospacedDigit()).foregroundStyle(Theme.text2).frame(width: 44, alignment: .leading)
@@ -251,9 +251,18 @@ private struct DialogueList: View {
         .selectableSurface(selected: on, rest: Theme.card)
         .overlay(RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous).strokeBorder(Theme.line, lineWidth: 0.5))
         .contentShape(Rectangle())
+        .contextMenu { if dialogues.hasNext(l.id) { Button(L.t("dlg.merge.next")) { dialogues.mergeWithNext(l.id) } } }
         // Pendant l'édition, les gestes de la ligne sont coupés (`.subviews`) : sinon ils interceptent les clics de la zone de texte et le curseur ne se place pas.
-        .gesture(TapGesture(count: 1).onEnded { dialogues.select(l.id) }, including: editing ? .subviews : .all)                // clic simple immédiat (pas d'attente du double-clic)
+        .gesture(TapGesture(count: 1).onEnded { rowTap(l) }, including: editing ? .subviews : .all)                // clic simple immédiat (pas d'attente du double-clic)
         .simultaneousGesture(TapGesture(count: 2).onEnded { dialogues.select(l.id); begin(l) }, including: editing ? .subviews : .all)
+    }
+
+    /// Clic sur une réplique : ⌘-clic et ⇧-clic en choisissent plusieurs (à fusionner) ; un clic simple revient à une seule.
+    private func rowTap(_ l: DialogueLine) {
+        let f = NSEvent.modifierFlags
+        if f.contains(.command) { dialogues.toggleMulti(l.id) }
+        else if f.contains(.shift) { dialogues.extendMulti(to: l.id) }
+        else { dialogues.multi = []; dialogues.select(l.id) }
     }
 
     private func begin(_ l: DialogueLine) { draft = l.text; nameDraft = l.who ?? ""; cursor = 0; cutHint = false; dialogues.editing = l.id }
@@ -302,8 +311,22 @@ private struct DialogueList: View {
         if n != (l.who ?? ""), !n.isEmpty { dialogues.setName(l.id, n) }
     }
 
+    /// Barre de fusion : apparaît quand plusieurs répliques sont choisies (⌘-clic, ⇧-clic).
+    private var mergeBar: some View {
+        let ok = dialogues.canMerge
+        return VStack(spacing: 4) {
+            HStack(spacing: 6) {
+                Button { withAnimation(.easeOut(duration: 0.15)) { dialogues.mergeSelected() } } label: { Text(L.t("dlg.merge", dialogues.multi.count)).lineLimit(1).frame(maxWidth: .infinity) }
+                    .buttonStyle(FlatButton(kind: .primary, height: 28)).disabled(!ok).opacity(ok ? 1 : 0.45)
+                Button { dialogues.multi = [] } label: { Text(L.t("dlg.merge.clear")).lineLimit(1).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(height: 28))
+            }.font(.system(size: 11.5))
+            if !ok { Text(L.t("dlg.merge.hint")).font(.system(size: 10.5)).foregroundStyle(Theme.warn).fixedSize(horizontal: false, vertical: true) }
+        }
+    }
+
     private var footer: some View {
         VStack(spacing: 6) {
+            if dialogues.multi.count >= 2 { mergeBar }
             HStack(spacing: 6) {
                 Button { dialogues.addToPieces() } label: { Text(L.t("dlg.pieces.add")).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }.buttonStyle(FlatButton())
                     .disabled(dialogues.chosen.isEmpty).opacity(dialogues.chosen.isEmpty ? 0.45 : 1)

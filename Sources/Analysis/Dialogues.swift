@@ -57,6 +57,26 @@ struct DialogueSet: Codable, Equatable, Sendable {
         lines[i].manual = true
     }
 
+    /// Fusionne des répliques qui se suivent (au moins deux, parmi les répliques non écartées) en une seule : début de la première, fin de la dernière, textes mis bout à bout.
+    /// Le personnage est celui de la première réplique attribuée à la main, sinon celui de la première. Rend l'identifiant de la réplique fusionnée (celui de la première) ; nil si la sélection ne se suit pas.
+    @discardableResult mutating func merge(_ ids: Set<UUID>) -> UUID? {
+        let active = lines.indices.filter { !lines[$0].discarded }
+        let sel = active.filter { ids.contains(lines[$0].id) }
+        guard sel.count >= 2, sel.count == ids.count else { return nil }
+        let pos = sel.compactMap { active.firstIndex(of: $0) }
+        guard pos.count == sel.count, pos.last! - pos.first! == pos.count - 1 else { return nil }
+        let picked = sel.map { lines[$0] }
+        var m = picked[0]
+        let src = picked.first { $0.manual == true } ?? picked[0]
+        m.speaker = src.speaker; m.who = src.who; m.manual = picked.contains { $0.manual == true } ? true : m.manual
+        m.start = picked.map(\.start).min()!; m.end = picked.map(\.end).max()!
+        m.text = DialogueText.sanitize(picked.map(\.text).joined(separator: " "))
+        m.corrected = true
+        for i in sel.reversed() { lines.remove(at: i) }
+        lines.insert(m, at: sel[0])
+        return m.id
+    }
+
     /// Coupe une réplique en deux à la position `offset` (caractères) du texte ; le temps est réparti proportionnellement. Rend l'identifiant de la seconde moitié.
     @discardableResult mutating func split(_ id: UUID, atOffset offset: Int) -> UUID? {
         guard let i = lines.firstIndex(where: { $0.id == id }) else { return nil }
@@ -76,11 +96,11 @@ struct DialogueSet: Codable, Equatable, Sendable {
 }
 
 enum DialogueText {
-    /// Texte d'une réplique : sans caractères de contrôle, espaces réduits, 600 caractères au plus.
+    /// Texte d'une réplique : sans caractères de contrôle, espaces réduits, 1 500 caractères au plus.
     static func sanitize(_ s: String) -> String {
         let clean = String(String.UnicodeScalarView(s.unicodeScalars.map { $0.value < 32 || $0.value == 127 ? " " : $0 }))
         let squeezed = clean.split(whereSeparator: { $0 == " " }).joined(separator: " ")
-        return String(squeezed.prefix(600))
+        return String(squeezed.prefix(1500))
     }
 }
 

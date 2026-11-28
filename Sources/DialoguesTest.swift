@@ -154,6 +154,14 @@ enum DialoguesTest {
         check(lib.match(kind: .voice, queries: [vec(1, 0)]) == [nil], "bibliothèque : les visages ne servent pas à reconnaître une voix")
         lib.purge()
         check(lib.isEmpty && ReferenceLibrary(url: libURL).isEmpty, "bibliothèque : la purge vide aussi le disque")
+        var mset = DialogueSet(duration: 60, kind: .transcript)
+        let ml = (0 ..< 5).map { DialogueLine(start: Double($0) * 5, end: Double($0) * 5 + 4, text: "ligne \($0)") }
+        mset.lines = ml; mset.lines[1].speaker = "p1"; mset.lines[1].manual = true; mset.lines[2].discarded = true
+        check(mset.merge([ml[0].id, ml[3].id]) == nil, "fusion : des répliques qui ne se suivent pas ne sont pas fusionnées")
+        check(mset.merge([ml[1].id, ml[3].id]) == ml[1].id, "fusion : une réplique écartée entre deux répliques ne les sépare pas")
+        check(mset.lines.count == 4 && mset.lines[1].start == 5 && mset.lines[1].end == 19 && mset.lines[1].text == "ligne 1 ligne 3" && mset.lines[1].speaker == "p1" && mset.lines[1].manual == true && mset.lines[1].corrected,
+              "fusion : début de la première, fin de la dernière, textes réunis, personnage choisi à la main gardé")
+        check(mset.merge([ml[4].id]) == nil, "fusion : il faut au moins deux répliques")
         check(Speakers.assign(start: 9, end: 11, candidates: cast) == nil, "qui parle : deux voix à parts égales → pas de choix (« Qui ? »)")
         check(Speakers.assign(start: 45, end: 48, candidates: cast) == nil, "qui parle : personne ne parle ni n'est à l'écran → nil")
         let silentFace = [SpeakerCandidate(id: "p0", voice: [(0, 5)], face: [(0, 20)]), SpeakerCandidate(id: "p1", voice: [], face: [(10, 20)])]

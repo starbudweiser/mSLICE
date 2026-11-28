@@ -28,6 +28,7 @@ final class DialogueModel: ObservableObject {
     @Published var query = ""
     @Published var showDiscarded = false
     @Published var selected: UUID?
+    @Published var multi: Set<UUID> = []                  // répliques choisies ensemble (⌘-clic, ⇧-clic) pour être fusionnées
     @Published var editing: UUID?
     @Published var showLane = true
     @Published var filter: String?                         // nom du personnage dont on ne montre que les répliques
@@ -470,6 +471,39 @@ final class DialogueModel: ObservableObject {
         saveWork?.cancel()
         let w = DispatchWorkItem { [info = doc.info] in DialogueStore.save(s, for: info) }
         saveWork = w; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: w)
+    }
+
+    // MARK: Fusion de répliques
+
+    /// ⌘-clic : ajoute ou retire une réplique du choix (la réplique déjà sélectionnée en fait partie dès le premier ⌘-clic).
+    func toggleMulti(_ id: UUID) {
+        if multi.isEmpty, let s = selected, s != id { multi = [s] }
+        if multi.contains(id) { multi.remove(id) } else { multi.insert(id) }
+    }
+    /// ⇧-clic : toutes les répliques affichées entre la réplique sélectionnée et celle-ci.
+    func extendMulti(to id: UUID) {
+        let ids = visible.map(\.id)
+        guard let a = selected.flatMap({ ids.firstIndex(of: $0) }), let b = ids.firstIndex(of: id) else { multi = [id]; return }
+        multi = Set(ids[min(a, b) ... max(a, b)])
+    }
+    /// Les répliques choisies se suivent (parmi les répliques non écartées) et sont au moins deux.
+    var canMerge: Bool { var s = data ?? DialogueSet(duration: 0, kind: .transcript); return s.merge(multi) != nil }
+    func mergeSelected() {
+        guard canMerge else { return }
+        var first: UUID?
+        mutate { first = $0.merge(multi) }
+        multi = []
+        if let first { selected = first }
+    }
+    /// Fusionne une réplique avec la suivante (menu du clic droit).
+    func mergeWithNext(_ id: UUID) {
+        guard let lines = data?.lines.filter({ !$0.discarded }), let i = lines.firstIndex(where: { $0.id == id }), i + 1 < lines.count else { return }
+        multi = [id, lines[i + 1].id]
+        mergeSelected()
+    }
+    func hasNext(_ id: UUID) -> Bool {
+        guard let lines = data?.lines.filter({ !$0.discarded }), let i = lines.firstIndex(where: { $0.id == id }) else { return false }
+        return i + 1 < lines.count
     }
 
     func setText(_ id: UUID, _ text: String) { mutate { $0.setText(id, text) } }
