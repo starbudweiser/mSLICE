@@ -30,6 +30,8 @@ struct SettingsView: View {
     @AppStorage("revealAfter") private var revealAfter = true
     @AppStorage("trashAfter") private var trashAfter = false
     @AppStorage("autoUpdate") private var autoUpdate = true
+    @AppStorage("refs.auto") private var refsAuto = true
+    @State private var refsTick = 0              // relance l'affichage de la bibliothèque après une purge
     @State private var finderOn: Bool? = nil          // inconnu tant que la vérification en tâche de fond n'est pas terminée
     @State private var page = ProcessInfo.processInfo.arguments.contains("--agent-page") ? 1 : 0       // 0 : général, 1 : agent
     @AppStorage("agent.enabled") private var agentEnabled = false
@@ -96,6 +98,15 @@ struct SettingsView: View {
                     }
                 }
             }
+            group(L.t("refs.title")) {
+                row(L.t("refs.auto")) { FlatSwitch(isOn: $refsAuto) }
+                let lib = ReferenceLibrary.shared, names = Array(Set(lib.all.map(\.name))).sorted()
+                Text(L.t("refs.hint")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                row(names.isEmpty ? L.t("refs.empty") : L.t("refs.count", names.count, lib.referenceCount)) {
+                    Button(L.t("refs.purge")) { lib.purge(); refsTick += 1 }.buttonStyle(FlatButton(height: 24)).disabled(names.isEmpty)
+                }
+                if !names.isEmpty { Text(names.joined(separator: " · ")).font(.system(size: 11.5)).foregroundStyle(Theme.text).lineLimit(3).fixedSize(horizontal: false, vertical: true) }
+            }.id(refsTick)
             group(L.t("settings.update")) {
                 row(L.t("settings.autoUpdate")) { FlatSwitch(isOn: $autoUpdate) }
                 row(L.t("settings.version", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")) {

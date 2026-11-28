@@ -137,6 +137,23 @@ enum DialoguesTest {
         check(prof.classify(q)?.voice == 1, "profils : une parole entre deux voix va à la plus proche")
         let taught = prof.enrolled([0: [[0.6, 0.8, 0, 0], [0.6, 0.8, 0, 0], [0.6, 0.8, 0, 0]]])
         check(taught.classify(q)?.voice == 0 && prof.classify(q)?.voice == 1, "profils : trois répliques attribuées à la main à la voix 0 orientent son profil (l'original ne bouge pas)")
+        let libURL = FileManager.default.temporaryDirectory.appendingPathComponent("mslice-refs-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: libURL) }
+        func vec(_ a: Float, _ b: Float) -> [Float] { var v = [Float](repeating: 0, count: VoiceIndex.dim); v[0] = a; v[1] = b; let n = (a * a + b * b).squareRoot(); return v.map { $0 / n } }
+        let lib = ReferenceLibrary(url: libURL)
+        lib.learn(kind: .face, name: "Arthur", vector: vec(1, 0), source: "f1", seconds: 10)
+        lib.learn(kind: .face, name: "Séli", vector: vec(0, 1), source: "f1", seconds: 10)
+        let m = lib.match(kind: .face, queries: [vec(0.95, 0.1), vec(0.1, 0.95), vec(0.7, 0.7)])
+        check(m[0]?.name == "Arthur" && m[1]?.name == "Séli" && m[2] == nil, "bibliothèque : un visage connu reçoit son nom, une ressemblance partagée entre deux références n'en reçoit pas")
+        let two = lib.match(kind: .face, queries: [vec(1, 0.05), vec(0.99, 0.1)])
+        check((two[0] == nil) != (two[1] == nil), "bibliothèque : un nom n'est donné qu'à une seule requête (la plus ressemblante)")
+        lib.learn(kind: .face, name: "arthur", vector: vec(1, 0.2), source: "f1", seconds: 12)
+        check(lib.all.count == 2 && lib.all.first { $0.name.lowercased() == "arthur" }?.protos.count == 1, "bibliothèque : même nom (sans tenir compte des majuscules) et même fichier : une seule empreinte, la plus récente")
+        lib.learn(kind: .face, name: "Arthur", vector: vec(1, 0.3), source: "f2", seconds: 5)
+        check(ReferenceLibrary(url: libURL).referenceCount == 3, "bibliothèque : gardée sur disque (3 empreintes retrouvées à la relecture)")
+        check(lib.match(kind: .voice, queries: [vec(1, 0)]) == [nil], "bibliothèque : les visages ne servent pas à reconnaître une voix")
+        lib.purge()
+        check(lib.isEmpty && ReferenceLibrary(url: libURL).isEmpty, "bibliothèque : la purge vide aussi le disque")
         check(Speakers.assign(start: 9, end: 11, candidates: cast) == nil, "qui parle : deux voix à parts égales → pas de choix (« Qui ? »)")
         check(Speakers.assign(start: 45, end: 48, candidates: cast) == nil, "qui parle : personne ne parle ni n'est à l'écran → nil")
         let silentFace = [SpeakerCandidate(id: "p0", voice: [(0, 5)], face: [(0, 20)]), SpeakerCandidate(id: "p1", voice: [], face: [(10, 20)])]

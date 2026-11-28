@@ -20,6 +20,8 @@ struct VoiceProfiles: Sendable {
     var mu: [Float]                        // moyenne des fenêtres attribuées à une voix visible
     var ids: [Int32]
     var proto: [[Float]]                   // un profil normalisé par voix
+    var raw: [[Float]] = []                // la même voix en empreintes brutes (moyenne normalisée du noyau) : la référence gardée d'une vidéo à l'autre
+    var seconds: [Double] = []             // parole de chaque voix
 
     static let minRun = 6                  // fenêtres consécutives (1,5 s) pour compter dans le noyau
 
@@ -38,7 +40,7 @@ struct VoiceProfiles: Sendable {
         var mu = [Float](repeating: 0, count: dim), n: Float = 0
         for (_, idx) in by { for i in idx { vDSP_vadd(mu, 1, v.vector(i), 1, &mu, 1, vDSP_Length(dim)); n += 1 } }
         mu = mu.map { $0 / max(n, 1) }
-        var ids: [Int32] = [], proto: [[Float]] = []
+        var ids: [Int32] = [], proto: [[Float]] = [], raws: [[Float]] = [], secs: [Double] = []
         for g in by.keys.sorted() {
             let idx = by[g]!
             let z = idx.map { i -> [Float] in var d = [Float](repeating: 0, count: dim); vDSP_vsub(mu, 1, v.vector(i), 1, &d, 1, vDSP_Length(dim)); return unit(d) }
@@ -59,11 +61,11 @@ struct VoiceProfiles: Sendable {
             var keep = (0 ..< idx.count).filter { inRun[$0] && sims[$0] >= median }
             if keep.count < minRun { keep = (0 ..< idx.count).filter { inRun[$0] } }
             if keep.count < minRun { keep = Array(0 ..< idx.count) }
-            var p = [Float](repeating: 0, count: dim)
-            for k in keep { vDSP_vadd(p, 1, z[k], 1, &p, 1, vDSP_Length(dim)) }
-            ids.append(g); proto.append(unit(p))
+            var p = [Float](repeating: 0, count: dim), r = [Float](repeating: 0, count: dim)
+            for k in keep { vDSP_vadd(p, 1, z[k], 1, &p, 1, vDSP_Length(dim)); vDSP_vadd(r, 1, v.vector(idx[k]), 1, &r, 1, vDSP_Length(dim)) }
+            ids.append(g); proto.append(unit(p)); raws.append(unit(r)); secs.append(Double(idx.count) * VoiceIndex.hop)
         }
-        return VoiceProfiles(mu: mu, ids: ids, proto: proto)
+        return VoiceProfiles(mu: mu, ids: ids, proto: proto, raw: raws, seconds: secs)
     }
 
     /// Affinage des groupes de fenêtres sur les profils (k-moyennes en similarité centrée, quelques tours) : une fenêtre passe à la voix dont le profil la prend nettement mieux que le sien
@@ -135,21 +137,31 @@ struct VoiceProfiles: Sendable {
     }
 }
 
+struct LineVoiceResult: Sendable {
+    var votes: [UUID: LineVote] = [:]
+    var taught: [Int32: [Float]] = [:]      // par voix : la parole (empreinte brute moyenne) des répliques attribuées à la main, pour la bibliothèque de références
+}
+
 enum LineVoices {
     /// Un vote par réplique (clé : identifiant de la réplique) ; vide si le modèle de voix ou le son manque. Lit la piste « voix seules » si elle existe, sinon l'original.
     /// `taught` : répliques attribuées à la main à une voix ; leur parole complète les profils avant le vote (`VoiceProfiles.enrolled`).
-    static func votes(_ lines: [DialogueLine], taught: [(line: DialogueLine, voice: Int32)] = [], info: MediaInfo, voices: VoiceIndex, job: AnalysisJob = AnalysisJob()) async -> [UUID: LineVote] {
-        guard !lines.isEmpty, var profiles = VoiceProfiles.build(voices), let embedder = VoiceEmbedder() else { return [:] }
+    static func votes(_ lines: [DialogueLine], taught: [(line: DialogueLine, voice: Int32)] = [], info: MediaInfo, voices: VoiceIndex, job: AnalysisJob = AnalysisJob()) async -> LineVoiceResult {
+        guard !lines.isEmpty, var profiles = VoiceProfiles.build(voices), let embedder = VoiceEmbedder() else { return LineVoiceResult() }
         let url = CleanVoice.exists(info) ? CleanVoice.url(info) : await Analyzer.source(info)
         let all = lines + taught.map(\.line)
         let ranges = all.map { (start: $0.start, end: $0.end) }
         let found: [[(t: Double, v: [Float])]]? = await onThread { SegmentEmbedding.embedRanges(url: url, ranges: ranges, embedder: embedder, job: job) }
-        guard let found else { return [:] }
-        var examples: [Int32: [[Float]]] = [:]
-        for (k, t) in taught.enumerated() { if let q = profiles.query(found[lines.count + k].map(\.v)) { examples[t.voice, default: []].append(q) } }
+        guard let found else { return LineVoiceResult() }
+        var res = LineVoiceResult()
+        var examples: [Int32: [[Float]]] = [:], rawSum: [Int32: [Float]] = [:]
+        for (k, t) in taught.enumerated() {
+            let vs = found[lines.count + k].map(\.v)
+            if let q = profiles.query(vs) { examples[t.voice, default: []].append(q) }
+            for e in vs { rawSum[t.voice] = zip(rawSum[t.voice] ?? [Float](repeating: 0, count: e.count), e).map { $0 + $1 } }
+        }
+        for (voice, sum) in rawSum { let n = max(sum.reduce(0) { $0 + $1 * $1 }.squareRoot(), 1e-9); res.taught[voice] = sum.map { $0 / n } }
         if !examples.isEmpty { profiles = profiles.enrolled(examples) }
-        var out: [UUID: LineVote] = [:]
-        for (i, l) in lines.enumerated() { if let v = profiles.classify(found[i].map(\.v)) { out[l.id] = v } }
-        return out
+        for (i, l) in lines.enumerated() { if let v = profiles.classify(found[i].map(\.v)) { res.votes[l.id] = v } }
+        return res
     }
 }

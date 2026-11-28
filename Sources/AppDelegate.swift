@@ -87,8 +87,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             capture(to: out); return
         }
         openMainWindow(show: true)
-        if !silent { model.restoreSession() }
+        if !silent { model.restoreSession(); DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in self?.welcomeLibraryIfNeeded() } }
         if !queued.isEmpty { handle(queued); queued = [] }
+    }
+
+    /// Au premier lancement de la version qui apprend : explique la bibliothèque de références (une seule fois), avec le choix de couper la reconnaissance automatique.
+    func welcomeLibraryIfNeeded() {
+        let ud = UserDefaults.standard
+        guard !AppModel.isDev, !AppModel.isSelfTest, !ud.bool(forKey: "welcome.refs.seen"), let w = window else { return }
+        ud.set(true, forKey: "welcome.refs.seen")
+        let a = NSAlert()
+        a.messageText = L.t("welcome.refs.title"); a.informativeText = L.t("welcome.refs.body")
+        a.addButton(withTitle: L.t("welcome.refs.ok")); a.addButton(withTitle: L.t("welcome.refs.off"))
+        a.beginSheetModal(for: w) { r in if r == .alertSecondButtonReturn { UserDefaults.standard.set(false, forKey: "refs.auto") } }
     }
 
     /// Mémorise la taille (pas en plein écran ni en zoom, qui n'ont pas de taille « choisie »).

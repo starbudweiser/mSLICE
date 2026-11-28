@@ -202,7 +202,9 @@ final class FindModel: ObservableObject {
         refreshSuggestions()
     }
 
-    private func setFaces(_ f: FaceIndex, keepTerms: Bool) {
+    private func setFaces(_ f0: FaceIndex, keepTerms: Bool) {
+        var f = f0
+        applyReferences(faces: &f)
         faces = f
         refreshCharacters()
         refreshProtagonists()
@@ -233,8 +235,8 @@ final class FindModel: ObservableObject {
         Self.saveQueue.async { FaceStore.save(f, for: info) }
     }
 
-    func rename(_ id: Int32, to name: String) { editFaces { $0.rename(id, to: name) } }
-    func merge(_ from: Int32, into: Int32) { editFaces(remap: [from: into]) { $0.merge(from, into: into) } }
+    func rename(_ id: Int32, to name: String) { editFaces { $0.rename(id, to: name) }; learnFace(id) }
+    func merge(_ from: Int32, into: Int32) { editFaces(remap: [from: into]) { $0.merge(from, into: into) }; learnFace(into) }
     func hide(_ id: Int32) { editFaces { $0.hide(id) } }
     /// Sépare un personnage en deux ; faux s'il n'a qu'un seul suivi (rien à séparer).
     @discardableResult func split(_ id: Int32) -> Bool { var done = false; editFaces { done = $0.split(id) != nil }; return done }
@@ -287,7 +289,9 @@ final class FindModel: ObservableObject {
         return Date().timeIntervalSince(voicesStarted) * (1 - f) / f
     }
 
-    private func setVoices(_ v: VoiceIndex, keepTerms: Bool) {
+    private func setVoices(_ v0: VoiceIndex, keepTerms: Bool) {
+        var v = v0
+        applyReferences(voices: &v)
         voices = v
         refreshProtagonists()
         if let idx = index { finder = Finder(idx, faces: faces, voices: v) }
@@ -317,13 +321,60 @@ final class FindModel: ObservableObject {
         Self.saveQueue.async { VoiceStore.save(v, for: info) }
     }
 
-    func renameVoice(_ id: Int32, to name: String) { editVoices { $0.rename(id, to: name) } }
-    func mergeVoice(_ from: Int32, into: Int32) { editVoices(remap: [from: into]) { $0.merge(from, into: into) } }
+    func renameVoice(_ id: Int32, to name: String) { editVoices { $0.rename(id, to: name) }; learnVoice(id) }
+    func mergeVoice(_ from: Int32, into: Int32) { editVoices(remap: [from: into]) { $0.merge(from, into: into) }; learnVoice(into) }
     func hideVoice(_ id: Int32) { editVoices { $0.hide(id) } }
     func linkVoice(_ id: Int32, to person: Int32?) { editVoices { v in
         if let person { for (k, p) in v.link where p == person && k != id { v.link[k] = nil } }
         v.setLink(id, to: person)
     } }
+
+    // MARK: Bibliothèque de références (ce que l'appli apprend d'une vidéo à l'autre, voir `ReferenceLibrary`)
+
+    private var refsKey: String { SessionStore.key(doc.info) }
+    private func refsDone(_ kind: String) -> Bool { UserDefaults.standard.bool(forKey: "refs.done.\(kind).\(refsKey)") }
+    private func markRefsDone(_ kind: String) { UserDefaults.standard.set(true, forKey: "refs.done.\(kind).\(refsKey)") }
+
+    /// Retient la voix que l'utilisateur vient de nommer (ou de corriger) ; `extra` : la parole des répliques qu'il lui a attribuées à la main.
+    func learnVoice(_ id: Int32, extra: [Float]? = nil) {
+        guard let v = voices, let name = v.names[id], let p = VoiceProfiles.build(v), let k = p.ids.firstIndex(of: id), k < p.raw.count else { return }
+        var vec = p.raw[k]
+        if let extra, extra.count == vec.count { vec = zip(vec, extra).map { $0 + $1 }; let n = max(vec.reduce(0) { $0 + $1 * $1 }.squareRoot(), 1e-9); vec = vec.map { $0 / n } }
+        ReferenceLibrary.shared.learn(kind: .voice, name: name, vector: vec, source: refsKey, seconds: p.seconds[k])
+    }
+    func learnFace(_ id: Int32) {
+        guard let f = faces, let name = f.names[id], let r = f.referenceVector(of: id) else { return }
+        ReferenceLibrary.shared.learn(kind: .face, name: name, vector: r.vector, source: refsKey, seconds: r.seconds)
+    }
+
+    /// Donne leur nom connu aux voix sans nom qui ressemblent nettement à une référence ; une seule fois par fichier (si l'utilisateur efface un nom, il ne revient pas),
+    /// et seulement quand la bibliothèque contient quelque chose.
+    private func applyReferences(voices v: inout VoiceIndex) {
+        guard ReferenceLibrary.autoEnabled, !ReferenceLibrary.shared.isEmpty, !refsDone("voice"), let p = VoiceProfiles.build(v), p.raw.count == p.ids.count else { return }
+        markRefsDone("voice")
+        let used = Set(v.names.values.map { $0.lowercased() })
+        let unnamed = p.ids.indices.filter { v.names[p.ids[$0]] == nil }
+        guard !unnamed.isEmpty else { return }
+        var changed = false
+        for (k, m) in zip(unnamed, ReferenceLibrary.shared.match(kind: .voice, queries: unnamed.map { p.raw[$0] }, mu: p.mu)) {
+            if let m, !used.contains(m.name.lowercased()) { v.rename(p.ids[k], to: m.name); changed = true }
+        }
+        if changed { let info = doc.info, vv = v; Self.saveQueue.async { VoiceStore.save(vv, for: info) } }
+    }
+    private func applyReferences(faces f: inout FaceIndex) {
+        guard ReferenceLibrary.autoEnabled, !ReferenceLibrary.shared.isEmpty, !refsDone("face") else { return }
+        markRefsDone("face")
+        let used = Set(f.names.values.map { $0.lowercased() })
+        let groups = f.characters().map(\.id).filter { f.names[$0] == nil }
+        let refs = groups.map { ($0, f.referenceVector(of: $0)?.vector) }
+        let idx = refs.indices.filter { refs[$0].1 != nil }
+        guard !idx.isEmpty else { return }
+        var changed = false
+        for (k, m) in zip(idx, ReferenceLibrary.shared.match(kind: .face, queries: idx.map { refs[$0].1! })) {
+            if let m, !used.contains(m.name.lowercased()) { f.rename(refs[k].0, to: m.name); changed = true }
+        }
+        if changed { let info = doc.info, ff = f; Self.saveQueue.async { FaceStore.save(ff, for: info) } }
+    }
 
     /// Les protagonistes : chaque personnage (visage) avec la voix qui lui est liée, puis les voix sans visage.
     private func refreshProtagonists() {

@@ -102,7 +102,9 @@ final class DialogueModel: ObservableObject {
                 guard !l.discarded, l.manual == true, let sp = l.speaker, let voice = self.doc.find.protagonist(sp)?.voice else { return nil }
                 return (l, voice)
             }
-            let votes = await LineVoices.votes(todo, taught: taught, info: self.doc.info, voices: v)
+            let result = await LineVoices.votes(todo, taught: taught, info: self.doc.info, voices: v)
+            let votes = result.votes
+            for (voice, raw) in result.taught { self.doc.find.learnVoice(voice, extra: raw) }         // la bibliothèque de références profite des corrections
             guard !votes.isEmpty, self.data != nil else { return }
             self.mutate { Speakers.apply(&$0, candidates: self.doc.find.speakerCandidates(), votes: votes); $0.voted = true }
         }
