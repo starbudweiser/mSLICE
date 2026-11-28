@@ -121,6 +121,7 @@ class Doc:
         self.key, self.title, self.kind, self.cover_art, self.version, self.date = key, title, kind, cover_art, version, date
         self.pages = []
         self.n = 0
+        self.marks = []                      # (numéro de section, page) : sert à écrire le sommaire
 
     # --- pages -------------------------------------------------------------------------------------------------------------------------------
     def add(self, inner, section=("", ""), cls="", numbered=True):
@@ -139,6 +140,7 @@ class Doc:
 
     def opener(self, num, title, intro, art, section, right=False, extra=""):
         self.n += 1
+        self.marks.append((num, self.n))
         self.pages.append(f'''<section class="page opener{' right' if right else ''}"><img class="art" src="{art}" alt="">
 <div class="txt"><div class="num">{num}</div><div class="one"><div class="col">
 <div class="kick">{esc(section[0])} · {esc(section[1])}</div><h2 style="font-size:30pt">{esc(title[0])}</h2><h2 style="font-size:20pt;color:#5f594d;font-style:italic;margin-bottom:12px">{esc(title[1])}</h2>
