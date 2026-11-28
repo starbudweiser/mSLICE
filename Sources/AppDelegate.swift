@@ -87,6 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             capture(to: out); return
         }
         openMainWindow(show: true)
+        if !silent { model.restoreSession() }
         if !queued.isEmpty { handle(queued); queued = [] }
     }
 
@@ -95,7 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let w = window, !w.styleMask.contains(.fullScreen), !w.isZoomed else { return }
         WindowMemory.save(w.frame.size)
     }
-    func applicationWillTerminate(_ n: Notification) { saveWindowSize(); AgentServer.shared.stop() }
+    func applicationWillTerminate(_ n: Notification) { saveWindowSize(); AppModel.shared.persistOpen(); AgentServer.shared.stop() }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows flag: Bool) -> Bool { if !flag { openMainWindow(show: true) }; return true }

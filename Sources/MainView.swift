@@ -153,6 +153,7 @@ struct Sidebar: View {
             if model.docs.isEmpty { Text(L.t("files.none")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).padding(4) }
             ScrollView { VStack(spacing: 4) { ForEach(model.docs) { d in FileRow(model: model, doc: d, selected: model.current === d) } } }
             Spacer(minLength: 0)
+            if !model.previous.isEmpty { history }
             VStack(spacing: 6) {
                 Text(L.t("files.drop")).font(.system(size: 12.5, weight: .semibold))
                 Text(L.t("files.dropHint")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
@@ -163,6 +164,37 @@ struct Sidebar: View {
             .onTapGesture { model.chooseFiles() }
         }
         .padding(.horizontal, 12).padding(.vertical, 14)
+    }
+}
+
+extension Sidebar {
+    /// Les fichiers d'une session passée : un clic les rouvre ; « Purger » vide la liste (les fichiers ne sont pas touchés).
+    var history: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                SectionTitle(L.t("hist.title")).padding(.horizontal, 4)
+                Spacer(minLength: 4)
+                Button { withAnimation(.easeOut(duration: 0.15)) { model.purgeHistory() } } label: { Text(L.t("hist.purge")).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.text2).padding(.horizontal, 6).frame(height: 20) }
+                    .buttonStyle(.plain).background(Theme.ctl, in: Capsule())
+            }
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 2) {
+                    ForEach(model.previous, id: \.self) { u in
+                        HStack(spacing: 8) {
+                            Text(u.pathExtension.uppercased()).font(.system(size: 8.5, weight: .bold)).foregroundStyle(Theme.text2).frame(width: 26, height: 18)
+                                .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            Text(u.lastPathComponent).font(.system(size: 11.5)).lineLimit(1).truncationMode(.middle).foregroundStyle(Theme.text)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 6).frame(height: 26).frame(maxWidth: .infinity, alignment: .leading)
+                        .selectableSurface(selected: false)
+                        .contentShape(Rectangle()).onTapGesture { model.open([u]) }
+                        .help(u.path)
+                        .contextMenu { Button(L.t("hist.remove")) { model.forgetPrevious(u) } }
+                    }
+                }
+            }.frame(maxHeight: 156)
+        }.padding(.bottom, 10)
     }
 }
 

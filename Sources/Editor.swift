@@ -269,7 +269,8 @@ final class AppModel: ObservableObject {
     /// Lancé par un essai automatique (`--selftest-*`) : jamais de Finder qui s'ouvre, jamais de fichier mis à la corbeille.
     static let isSelfTest = CommandLine.arguments.contains { $0.hasPrefix("--selftest") }
 
-    @Published var docs: [Doc] = []
+    @Published var docs: [Doc] = [] { didSet { refreshPrevious() } }
+    @Published private(set) var previous: [URL] = []          // fichiers d'une session passée, pas ouverts maintenant, encore présents sur le disque
     @Published var current: Doc?
     @Published var sheet: Sheet = .none
     @Published var request: ExportRequest?
@@ -289,6 +290,44 @@ final class AppModel: ObservableObject {
         if UserDefaults.standard.object(forKey: "trim.intensity") != nil { opts.trimIntensity = min(max(UserDefaults.standard.double(forKey: "trim.intensity"), 0), 1) }
         // L'analyse cède le processeur à la lecture et à l'export, puis reprend toute seule.
         gateSink = Publishers.CombineLatest(player.$isPlaying, $sheet).sink { playing, sheet in AnalysisGate.shared.paused = playing || sheet == .export }
+        refreshPrevious()
+    }
+
+    // MARK: Mémoire des fichiers
+
+    private func refreshPrevious() {
+        let open = Set(docs.map(\.url.path))
+        previous = FileMemory.history.filter { !open.contains($0) && FileMemory.exists($0) }.map { URL(fileURLWithPath: $0) }
+    }
+    /// Garde la liste ouverte (rouverte au prochain lancement) et le fichier courant ; les fichiers fermés restent dans l'historique.
+    private func saveOpen() {
+        guard !Self.isSelfTest, !testMode else { return }
+        FileMemory.saveOpen(docs.map(\.url.path), current: current?.url.path)
+    }
+    func persistOpen() { saveOpen() }
+    func purgeHistory() { FileMemory.purge(); refreshPrevious(); flash(L.t("hist.purged")) }
+    func forgetPrevious(_ u: URL) { FileMemory.forget(u.path); refreshPrevious() }
+
+    /// Au lancement : rouvre, dans l'ordre, les fichiers qui étaient ouverts à la fermeture (ceux qui existent encore), le fichier courant en dernier choisi.
+    func restoreSession() {
+        guard !Self.isSelfTest, !testMode else { return }
+        let paths = FileMemory.open
+        guard !paths.isEmpty else { return }
+        let cur = FileMemory.current
+        Task {
+            for p in paths {
+                let u = URL(fileURLWithPath: p)
+                guard !docs.contains(where: { $0.url == u }) else { continue }
+                loading += 1
+                let info = await Task.detached { Probe.read(u) }.value
+                loading -= 1
+                guard let info, !docs.contains(where: { $0.url == u }) else { continue }
+                let d = Doc(info: info)
+                docs.append(d); d.loadBackground()
+                if current == nil || p == cur { select(d) }
+            }
+            saveOpen()
+        }
     }
 
     // MARK: Ouverture
@@ -302,9 +341,12 @@ final class AppModel: ObservableObject {
                 let info = await Task.detached { Probe.read(u) }.value
                 loading -= 1
                 guard let info else { flash(L.t("err.unsupported", u.lastPathComponent)); return }
+                guard !docs.contains(where: { $0.url == u }) else { return }
                 let d = Doc(info: info)
                 docs.append(d); d.loadBackground()
+                FileMemory.remember(u.path); refreshPrevious()
                 if current == nil || urls.count == 1 || u == urls.first { select(d) }
+                saveOpen()
             }
         }
         if let d = firstNew { select(d) }
@@ -313,6 +355,7 @@ final class AppModel: ObservableObject {
     func select(_ d: Doc) {
         guard current !== d else { return }
         current = d
+        saveOpen()
         Task {
             await player.load(d.info)
             if d.voiceOnly, current === d { await player.setVoiceOnly(true, info: d.info) }       // le choix suit le fichier quand on revient dessus
@@ -333,6 +376,7 @@ final class AppModel: ObservableObject {
         d.cancel.cancel(); d.find.cancel(); d.dialogues.cancel(); d.cancelClean()
         docs.removeAll { $0 === d }
         if current === d { current = nil; player.pause(); if let n = docs.first { select(n) } }
+        saveOpen()
     }
 
     func chooseFiles() {
