@@ -473,6 +473,21 @@ final class DialogueModel: ObservableObject {
         saveWork = w; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: w)
     }
 
+    /// Corrige le nom d'un personnage (pastille de filtre) : le protagoniste est renommé (visage et voix, onglet Trouver compris, et la bibliothèque de références l'apprend) ;
+    /// un nom libre tapé sur des répliques est changé sur toutes ces répliques.
+    func renameSpeaker(_ old: String, to raw: String) {
+        let n = String(DialogueText.sanitize(raw).prefix(40))
+        guard !n.isEmpty, n != old else { return }
+        if let p = protagonist(named: old) {
+            if let person = p.person { doc.find.rename(person, to: n) }
+            if let voice = p.voice { doc.find.renameVoice(voice, to: n) }
+        }
+        mutate { for i in $0.lines.indices where $0.lines[i].who == old { $0.lines[i].who = n } }
+        if filter == old { filter = n }
+        colorOrder = nil
+        objectWillChange.send()
+    }
+
     // MARK: Fusion de répliques
 
     /// ⌘-clic : ajoute ou retire une réplique du choix (la réplique déjà sélectionnée en fait partie dès le premier ⌘-clic).

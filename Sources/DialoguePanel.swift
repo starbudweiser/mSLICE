@@ -168,6 +168,8 @@ private struct DialogueList: View {
     @State private var nameDraft = ""
     @State private var cursor = 0
     @State private var handle = EditorHandle()
+    @State private var renaming: String?                  // nom du personnage en cours de correction (pastille de filtre)
+    @State private var renameDraft = ""
     @State private var cutHint = false
 
     var body: some View {
@@ -204,7 +206,18 @@ private struct DialogueList: View {
                         Button { dialogues.filter = nil } label: { Chip(text: L.t("dlg.who.all"), on: dialogues.filter == nil) }.buttonStyle(.plain)
                         ForEach(dialogues.speakerNames, id: \.name) { s in
                             Button { dialogues.filter = dialogues.filter == s.name ? nil : s.name } label: { SpeakerChip(dialogues: dialogues, name: s.name, count: s.count, on: dialogues.filter == s.name) }.buttonStyle(.plain)
+                                .simultaneousGesture(TapGesture(count: 2).onEnded { startRename(s.name) })
+                                .contextMenu { Button(L.t("dlg.rename")) { startRename(s.name) } }
+                                .help(L.t("dlg.rename.help"))
                         }
+                }
+                if let old = renaming {
+                    HStack(spacing: 6) {
+                        TextField(L.t("dlg.rename.ph"), text: $renameDraft).textFieldStyle(.plain).font(.system(size: 12)).padding(.horizontal, 8).frame(height: 26)
+                            .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 6, style: .continuous)).onSubmit { commitRename(old) }
+                        Button { commitRename(old) } label: { Text(L.t("dlg.save")) }.buttonStyle(FlatButton(kind: .primary, height: 26))
+                        Button { renaming = nil } label: { Text(L.t("dlg.cancel")) }.buttonStyle(FlatButton(height: 26))
+                    }.font(.system(size: 11.5))
                 }
             }
             HStack(spacing: 6) {
@@ -255,6 +268,12 @@ private struct DialogueList: View {
         // Pendant l'édition, les gestes de la ligne sont coupés (`.subviews`) : sinon ils interceptent les clics de la zone de texte et le curseur ne se place pas.
         .gesture(TapGesture(count: 1).onEnded { rowTap(l) }, including: editing ? .subviews : .all)                // clic simple immédiat (pas d'attente du double-clic)
         .simultaneousGesture(TapGesture(count: 2).onEnded { dialogues.select(l.id); begin(l) }, including: editing ? .subviews : .all)
+    }
+
+    private func startRename(_ name: String) { renameDraft = name; renaming = name }
+    private func commitRename(_ old: String) {
+        dialogues.renameSpeaker(old, to: renameDraft)
+        renaming = nil
     }
 
     /// Clic sur une réplique : ⌘-clic et ⇧-clic en choisissent plusieurs (à fusionner) ; un clic simple revient à une seule.
