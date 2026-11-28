@@ -170,6 +170,7 @@ private struct DialogueList: View {
     @State private var handle = EditorHandle()
     @State private var renaming: String?                  // nom du personnage en cours de correction (pastille de filtre)
     @State private var renameDraft = ""
+    @State private var renamingLine: UUID?                // réplique dont le nom du personnage est en cours de correction dans sa carte
     @State private var cutHint = false
 
     var body: some View {
@@ -205,19 +206,15 @@ private struct DialogueList: View {
                 FlowLayout(spacing: 5) {                                   // les filtres passent à la ligne au lieu de déborder à droite
                         Button { dialogues.filter = nil } label: { Chip(text: L.t("dlg.who.all"), on: dialogues.filter == nil) }.buttonStyle(.plain)
                         ForEach(dialogues.speakerNames, id: \.name) { s in
-                            Button { dialogues.filter = dialogues.filter == s.name ? nil : s.name } label: { SpeakerChip(dialogues: dialogues, name: s.name, count: s.count, on: dialogues.filter == s.name) }.buttonStyle(.plain)
-                                .simultaneousGesture(TapGesture(count: 2).onEnded { startRename(s.name) })
-                                .contextMenu { Button(L.t("dlg.rename")) { startRename(s.name) } }
-                                .help(L.t("dlg.rename.help"))
+                            if renaming == s.name {
+                                RenameField(draft: $renameDraft, onCommit: { commitRename(s.name) }, onCancel: { renaming = nil })           // la pastille elle-même devient un champ de saisie
+                            } else {
+                                Button { dialogues.filter = dialogues.filter == s.name ? nil : s.name } label: { SpeakerChip(dialogues: dialogues, name: s.name, count: s.count, on: dialogues.filter == s.name) }.buttonStyle(.plain)
+                                    .simultaneousGesture(TapGesture(count: 2).onEnded { startRename(s.name) })
+                                    .contextMenu { Button(L.t("dlg.rename")) { startRename(s.name) } }
+                                    .help(L.t("dlg.rename.help"))
+                            }
                         }
-                }
-                if let old = renaming {
-                    HStack(spacing: 6) {
-                        TextField(L.t("dlg.rename.ph"), text: $renameDraft).textFieldStyle(.plain).font(.system(size: 12)).padding(.horizontal, 8).frame(height: 26)
-                            .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 6, style: .continuous)).onSubmit { commitRename(old) }
-                        Button { commitRename(old) } label: { Text(L.t("dlg.save")) }.buttonStyle(FlatButton(kind: .primary, height: 26))
-                        Button { renaming = nil } label: { Text(L.t("dlg.cancel")) }.buttonStyle(FlatButton(height: 26))
-                    }.font(.system(size: 11.5))
                 }
             }
             HStack(spacing: 6) {
@@ -238,8 +235,20 @@ private struct DialogueList: View {
                 Text(Fmt.time(l.start)).font(.system(size: 10.5, weight: .medium).monospacedDigit()).foregroundStyle(Theme.text2).frame(width: 44, alignment: .leading)
                 VStack(alignment: .leading, spacing: 3) {
                     if let n = dialogues.displayName(l) {
-                        HStack(spacing: 5) { Circle().fill(dialogues.color(named: n)).frame(width: 8, height: 8); Text(n).font(.system(size: 10.5, weight: .semibold)).lineLimit(1) }
-                            .padding(.horizontal, 8).frame(height: 18).background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
+                        if renamingLine == l.id {
+                            // le nom devient un champ de saisie dans la carte, qui s'allonge le temps de la correction
+                            RenameField(draft: $renameDraft, onCommit: { commitLineRename(n) }, onCancel: { renamingLine = nil })
+                        } else {
+                            HStack(spacing: 6) {
+                                HStack(spacing: 5) { Circle().fill(dialogues.color(named: n)).frame(width: 8, height: 8); Text(n).font(.system(size: 10.5, weight: .semibold)).lineLimit(1) }
+                                    .padding(.horizontal, 8).frame(height: 18).background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
+                                    .highPriorityGesture(TapGesture(count: 2).onEnded { startLineRename(l.id, n) })
+                                if on && !editing {
+                                    Button { startLineRename(l.id, n) } label: { Image(systemName: "pencil").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 18, height: 18) }
+                                        .buttonStyle(.plain).help(L.t("dlg.rename.help"))
+                                }
+                            }
+                        }
                     } else { Tag(text: L.t("dlg.who.unknown"), kind: .warn) }
                     if editing { editor(l) } else {
                         Text(l.text).font(.system(size: 12.5)).foregroundStyle(l.discarded ? Theme.text2 : Theme.text)
@@ -270,6 +279,11 @@ private struct DialogueList: View {
         .simultaneousGesture(TapGesture(count: 2).onEnded { dialogues.select(l.id); begin(l) }, including: editing ? .subviews : .all)
     }
 
+    private func startLineRename(_ id: UUID, _ name: String) { renameDraft = name; dialogues.select(id, seek: false); renamingLine = id }
+    private func commitLineRename(_ old: String) {
+        dialogues.renameSpeaker(old, to: renameDraft)
+        renamingLine = nil
+    }
     private func startRename(_ name: String) { renameDraft = name; renaming = name }
     private func commitRename(_ old: String) {
         dialogues.renameSpeaker(old, to: renameDraft)
@@ -294,6 +308,7 @@ private struct DialogueList: View {
             ForEach(dialogues.protagonists) { p in Button(p.title) { dialogues.setSpeaker(l.id, protagonist: p.id) } }
             if !used.isEmpty { Divider(); ForEach(used, id: \.self) { n in Button(n) { dialogues.setName(l.id, n) } } }
             Divider()
+            if let n = dialogues.displayName(l) { Button(L.t("dlg.rename")) { startLineRename(l.id, n) } }
             Button(L.t("dlg.who.nobody")) { dialogues.setSpeaker(l.id, protagonist: nil) }
         } label: {
             HStack { Text(L.t("dlg.who.menu") + " : " + current).lineLimit(1).truncationMode(.tail); Spacer(minLength: 4); Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)) }
@@ -357,6 +372,25 @@ private struct DialogueList: View {
                 .buttonStyle(CastButton()).disabled(dialogues.activeCount == 0).opacity(dialogues.activeCount == 0 ? 0.45 : 1)
             HStack(spacing: 5) { Key("Espace"); Text(L.t("dlg.keys.listen")).font(.system(size: 10.5)).foregroundStyle(Theme.text2) }
         }
+    }
+}
+
+/// Pastille en cours de renommage : un champ de saisie à sa place, validé par Entrée ou en cliquant ailleurs, annulé par Échap.
+private struct RenameField: View {
+    @Binding var draft: String
+    var onCommit: () -> Void
+    var onCancel: () -> Void
+    @FocusState private var focused: Bool
+    @State private var done = false
+    var body: some View {
+        TextField("", text: $draft).textFieldStyle(.plain).focused($focused)
+            .font(.system(size: 11.5, weight: .semibold)).padding(.horizontal, 10).frame(width: max(110, CGFloat(draft.count) * 7 + 28), height: 24)
+            .background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).strokeBorder(Theme.accent, lineWidth: 1.5))
+            .onSubmit { done = true; onCommit() }
+            .onExitCommand { done = true; onCancel() }
+            .onAppear { DispatchQueue.main.async { focused = true } }
+            .onChange(of: focused) { _, now in if !now, !done { done = true; onCommit() } }
     }
 }
 
