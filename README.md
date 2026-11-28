@@ -2,6 +2,8 @@
 
 ## About
 
+![mSLICE in action: recognise people, keep their moments, extract dialogues, export](docs/demo.gif)
+
 **mSLICE** is a small, fast macOS tool that does one thing well: cut pieces out of audio and video files. Mark an in and an out point with the **I** and **O** keys, keep as many pieces as you like in the same file, and export them as separate numbered files or as one merged file. With *No re-encoding* (direct stream copy) a multi‑gigabyte rush is trimmed in a fraction of a second, with no quality loss. Part of the **DESKTOP MAC TOOLKIT**.
 
 What it adds on top of the scalpel, all on your Mac (nothing leaves it, no account):
