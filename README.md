@@ -4,17 +4,17 @@
 
 ![mSLICE in action: recognise people, keep their moments, extract dialogues, export](docs/demo.gif)
 
-**mSLICE** is a small, fast macOS tool that does one thing well: cut pieces out of audio and video files. Mark an in and an out point with the **I** and **O** keys, keep as many pieces as you like in the same file, and export them as separate numbered files or as one merged file. With *No re-encoding* (direct stream copy) a multi‑gigabyte rush is trimmed in a fraction of a second, with no quality loss. Part of the **DESKTOP MAC TOOLKIT**.
+**mSLICE** is a small, fast macOS tool for cutting pieces out of audio and video files. Press **I** and **O** to mark an in and an out point, keep as many pieces as you like in one file, and export them as numbered files or as one merged file. With *No re-encoding* (direct stream copy), a multi-gigabyte rush is trimmed in a fraction of a second with no quality loss. Part of the **DESKTOP MAC TOOLKIT**.
 
-What it adds on top of the scalpel, all on your Mac (nothing leaves it, no account):
+Beyond cutting, mSLICE can find things in your files. Everything runs on your Mac: no account, and nothing is uploaded.
 
-- **Find** spots scenes (fire, crowd, night, vehicles…) and sounds (speech, music, laughter, gunfire…) with the models built into macOS and turns the passages into pieces, combinable with AND / EXCEPT.
-- **People** recognises faces (optional downloadable model) and voices (second optional model), links each voice to a face, and keeps the moments when someone is on screen, speaks, or is alone in frame. Export one file per person or everything merged, and remove the silences between takes.
-- **Dialogues** lists the lines of a film or an episode (subtitles inside the file, a subtitle file next to it, or macOS speech recognition), tells who says each line by the line's own voice, learns from your corrections, and exports them as WAV + SRT or sends them to mCASTING.
-- **Voice only** removes music and background noise (macOS voice isolation + DeepFilterNet3) for listening and for export.
-- A **reference library** remembers the voices and faces you name or correct and recognises the same people in your next videos. It stays on your Mac, can be switched off, and can be cleared in Settings.
-- Files stay open between launches, with a history of previous files (and a Purge button).
-- An optional AI agent (chat panel or MCP server, 23 tools) can cut, merge, search and export on request — it only ever creates new files.
+- Find spots scenes (fire, crowd, night, vehicles) and sounds (speech, music, laughter, gunfire) with the models built into macOS, then turns the passages into pieces. Criteria combine with AND and EXCEPT.
+- People recognises faces with an optional downloadable model, and voices with a second optional model. It links each voice to a face and keeps the moments when someone is on screen, speaks, or is alone in frame. You can export one file per person or everything merged, and remove the silences between takes.
+- Dialogues lists the lines of a film or an episode from subtitles inside the file, a subtitle file next to it, or macOS speech recognition. It matches each line to a voice using the line's own speech, learns from your corrections, and exports the lines as WAV plus SRT or sends them to mCASTING.
+- Voice only removes music and background noise (macOS voice isolation, then DeepFilterNet3), for listening and for export.
+- The reference library remembers the voices and faces you name or correct and recognises the same people in later videos. It stays on your Mac, you can switch it off, and you can clear it in Settings.
+- Open files come back at launch, with a history of previous files and a Purge button. A guided tour (Help menu) walks through the main steps.
+- An optional AI agent, in a chat panel or through an MCP server with 23 tools, can cut, merge, search and export on request. It only creates new files.
 
 ## À propos
 
@@ -63,6 +63,7 @@ Un panneau de discussion (Claude Code, API Anthropic, Ollama / LM Studio / OpenA
 ### Divers
 
 - Les originaux ne sont jamais modifiés ; option « mettre l'original à la corbeille » après l'export.
+- **Visite guidée** : dix étapes au premier lancement, à rejouer depuis Aide ▸ Visite guidée ; le menu Aide donne aussi les raccourcis clavier.
 - Quatre langues (français, anglais, espagnol, italien), thèmes clair / sombre / auto, design Flat Round (surfaces mates, coins arrondis, accent bleu), mise à jour automatique.
 
 ## Raccourcis

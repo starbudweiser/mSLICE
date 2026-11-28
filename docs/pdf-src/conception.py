@@ -2,7 +2,7 @@
 import diagrams as D
 from lib import *
 
-d = Doc("conception", "Conception", ("Conception", "Design"), "../img/cover-conception.jpg", version="1.21", date=("28 novembre 2026", "November 28, 2026"))
+d = Doc("conception", "Conception", ("Conception", "Design"), "../img/cover-conception.jpg", version="1.23", date=("28 novembre 2026", "November 28, 2026"))
 d.cover(("Comment mSLICE est pensé, expliqué simplement : les idées de départ, la construction, l'analyse des scènes, des sons, des visages et des voix, les dialogues, le nettoyage de la voix, la bibliothèque de références, la sécurité, les mesures.",
          "How mSLICE is designed, explained simply: the starting ideas, how it is built, scene, sound, face and voice analysis, dialogues, voice cleaning, the reference library, security, measurements."))
 d.toc([("1", ("Une appli, un usage", "One app, one job"), "3"), ("2", ("Comment c'est construit", "How it is built"), "5"), ("3", ("Trouver : voir et entendre", "Find: seeing and hearing"), "6"),

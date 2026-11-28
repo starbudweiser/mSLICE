@@ -1,7 +1,7 @@
 """mSLICE — document « Interface » (FR | EN) : design Flat Mat et Flat Round, anatomie de la fenêtre, onglets Couper, Personnes, Dialogues, Agent, états, raccourcis."""
 from lib import *
 
-d = Doc("interface", "Interface", ("Interface", "Interface"), "../img/cover-interface.jpg", version="1.21", date=("28 novembre 2026", "November 28, 2026"))
+d = Doc("interface", "Interface", ("Interface", "Interface"), "../img/cover-interface.jpg", version="1.23", date=("28 novembre 2026", "November 28, 2026"))
 d.cover(("L'interface écran par écran : design Flat Mat (devenu Flat Round), fenêtre, onglets Couper, Personnes et Dialogues, agent, états, raccourcis, langues.",
          "The interface screen by screen: Flat Mat design (now Flat Round), window, Cut, People and Dialogues tabs, agent, states, shortcuts, languages."))
 

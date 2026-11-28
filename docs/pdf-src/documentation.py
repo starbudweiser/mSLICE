@@ -9,7 +9,7 @@ def pl(name, theme="light"):
 
 
 
-d = Doc("documentation", "Documentation", ("Documentation", "Documentation"), "../img/cover-doc.jpg", version="1.21", date=("28 novembre 2026", "November 28, 2026"))
+d = Doc("documentation", "Documentation", ("Documentation", "Documentation"), "../img/cover-doc.jpg", version="1.23", date=("28 novembre 2026", "November 28, 2026"))
 d.cover(("Le guide d'utilisation : installer, couper, exporter, nettoyer la voix, trouver des scènes, des sons, des personnes et des répliques, piloter par un agent.",
          "The user guide: install, cut, export, clean the voice, find scenes, sounds, people and lines, drive it with an agent."))
 d.toc([("1", ("Prise en main", "Getting started"), "3"), ("2", ("Couper et exporter", "Cutting and exporting"), "5"), ("3", ("Trouver", "Find"), "9"), ("4", ("Les personnes", "People"), "12"),
@@ -29,7 +29,8 @@ d.add(title(("Installation", "Installation"), ("Quatre gestes", "Four gestures")
       table((["Il vous faut", "Détail"], ["You need", "Detail"]),
             [(["Un Mac", "Apple Silicon, macOS 14 ou plus récent"], ["A Mac", "Apple Silicon, macOS 14 or later"]),
              (["Aucun compte", "Aucun accès réseau, sauf la mise à jour et, si vous l'acceptez, les modèles des visages et des voix"], ["No account", "No network access, except updates and, if you agree, the face and voice models"]),
-             (["Mises à jour", "Vérifiées chaque jour ; installation automatique facultative"], ["Updates", "Checked every day; automatic installation is optional"])]),
+             (["Mises à jour", "Vérifiées chaque jour ; installation automatique facultative"], ["Updates", "Checked every day; automatic installation is optional"]),
+             (["Visite guidée", "Dix étapes au premier lancement ; à rejouer depuis Aide ▸ Visite guidée"], ["Guided tour", "Ten steps at first launch; replay it from Help ▸ Guided tour"])]),
       ("Démarrer", "Start"))
 
 # 2 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -227,7 +228,7 @@ d.add(title(("Licences et soutien", "Licences and support"), ("Libre, et fait po
            ["mSLICE is published under the <b>MIT licence</b> and is part of the <b>DESKTOP MAC TOOLKIT</b>. The code is at <b>github.com/starbudweiser/mSLICE</b>.",
             "The app bundles <b>FFmpeg</b> (LGPL), <b>LAME</b>, <b>mpg123</b>, <b>Opus</b> and <b>libvpx</b>. DeepFilterNet3 (MIT) is built in. The optional models are fal.ai's <b>AuraFace</b> (faces) and 3D-Speaker's <b>CAM++</b> (voices), both Apache 2.0. Details are in <code>THIRD_PARTY_LICENSES.md</code>."], lead=True, tags=True) +
       note(("<b>♥ Soutenir le projet</b> : facultatif, aucune fonction bloquée. Lien en bas de la fenêtre « À propos » : github.com/sponsors/starbudweiser.", "<b>♥ Support the project</b>: optional, no feature locked. Link at the bottom of the “About” window: github.com/sponsors/starbudweiser.")) +
-      stats([("23", ("outils d'agent", "agent tools")), ("4", ("langues", "languages")), ("0", ("octet envoyé hors du Mac par l'analyse", "bytes sent off the Mac by analysis")), ("1.21", ("version décrite ici", "version described here"))]),
+      stats([("23", ("outils d'agent", "agent tools")), ("4", ("langues", "languages")), ("0", ("octet envoyé hors du Mac par l'analyse", "bytes sent off the Mac by analysis")), ("1.23", ("version décrite ici", "version described here"))]),
       ("Licences", "Licences"))
 
 if __name__ == "__main__":
