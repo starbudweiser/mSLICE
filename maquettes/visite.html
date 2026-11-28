@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>mSLICE — Maquette visite guidée (Flat Round)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;background:#0b0b0d;color:#eee;-webkit-font-smoothing:antialiased}
+.top{padding:18px 28px 6px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.top h1{font-size:20px;font-weight:700}.top .sub0{color:#999}
+.ctl{display:flex;gap:10px;padding:8px 28px;flex-wrap:wrap;align-items:center}
+.ctl button{background:#222;color:#eee;border:0;padding:7px 14px;border-radius:999px;font:inherit;font-weight:500;cursor:pointer}
+.ctl button.on{background:#ffd21e;color:#222}
+.ctl label{color:#aaa;display:inline-flex;gap:8px;align-items:center}
+.ctl .sep{width:14px}
+.steps{display:flex;gap:6px;padding:4px 28px 10px;flex-wrap:wrap}
+.steps button{background:#222;color:#eee;border:0;padding:7px 12px;border-radius:999px;font:inherit;cursor:pointer}
+.steps button.on{background:#ffd21e;color:#222;font-weight:600}
+.legend{color:#aaa;padding:0 28px 12px;max-width:1200px;line-height:1.5}.legend b{color:#fff}
+.stage{padding:6px 28px 40px;transform-origin:0 0}
+.page{display:none}.page.on{display:block}
+
+/* ---------- jetons Flat Round (Theme.swift : un seul curseur d'arrondis rr) ---------- */
+.win,.vg{--rr:12px;--rw:calc(var(--rr) + 6px);--rb:var(--rr);--rc:calc(var(--rr)*.6);--rch:999px;--sand:#0a84ff}
+.win[data-th=sombre],.vg[data-th=sombre]{--bg:#131316;--card:#1c1c1f;--ctl:#2c2c31;--t:#f5f5f7;--t2:#98989f;--acc:#0a84ff;--onacc:#fff;--m:#f08a52;--seg:#f08a52;--ok:#30d158;--warn:#ff9f0a;--line:#303035;--sh:0 18px 50px rgba(0,0,0,.5)}
+.win[data-th=clair],.vg[data-th=clair]{--bg:#f5f5f7;--card:#fff;--ctl:#ebebee;--t:#1d1d1f;--t2:#6e6e73;--acc:#007aff;--onacc:#fff;--m:#d9622b;--seg:#d9622b;--ok:#3f8f5a;--warn:#b7791f;--line:#e0e0e5;--sh:0 18px 50px rgba(60,40,10,.18)}
+
+.win{width:1200px;height:800px;display:grid;grid-template-columns:232px 1fr 320px;grid-template-rows:48px 1fr;overflow:hidden;position:relative;
+ background:var(--bg);color:var(--t);border-radius:var(--rw);box-shadow:var(--sh);font-size:12.5px}
+.bar{grid-column:1/4;display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:7px}.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.brand{font-weight:700;font-size:15px;margin-left:8px}.brand b{color:var(--m)}
+.finfo{margin-left:14px;color:var(--t2);font-size:12px;white-space:nowrap}.finfo b{color:var(--t);font-weight:600}
+.bar .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{background:var(--ctl);color:var(--t);border:0;height:30px;padding:0 12px;border-radius:var(--rc);font:inherit;font-weight:500;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn.pri{background:var(--acc);color:var(--onacc);font-weight:600}
+.btn.sand{background:var(--sand);color:#fff;font-weight:700}
+.btn.lg{height:40px;font-size:13.5px}.btn.ico{width:30px;padding:0}.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.h{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rb);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:20px}
+.sub{color:var(--t2);font-size:11.5px}
+.tag{font-size:10.5px;font-weight:600;padding:0 8px;height:18px;line-height:18px;border-radius:var(--rch);background:var(--ctl);color:var(--t2);white-space:nowrap;display:inline-block}
+.tag.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+kbd{font:600 11px ui-monospace,Menlo,monospace;background:var(--ctl);border:1px solid color-mix(in srgb,var(--t) 16%,transparent);border-radius:5px;padding:1px 6px;color:var(--t);min-width:20px;text-align:center;display:inline-block}
+.sw{width:34px;height:20px;border-radius:99px;background:var(--ctl);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sw.on{background:var(--acc)}.sw.on::after{left:16px}
+.seg{display:flex;background:var(--ctl);border-radius:var(--rch);padding:3px;gap:2px;flex:none}
+.seg span{flex:1;min-width:0;text-align:center;height:26px;line-height:26px;border-radius:var(--rch);color:var(--t2);font-weight:600;font-size:12px;white-space:nowrap;padding:0 6px}
+.seg span.on{background:var(--acc);color:var(--onacc)}
+
+/* gauche */
+.side{padding:14px 12px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);overflow:hidden;min-height:0}
+.side .h{padding:0 4px 4px}
+.file{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:8px;border-radius:var(--rc);min-width:0}
+.file.on{background:var(--ctl)}
+.fi{width:34px;height:34px;border-radius:var(--rc);display:grid;place-items:center;font-weight:700;font-size:9.5px;background:var(--ctl);color:var(--t)}
+.file.on .fi{background:var(--card)}
+.fn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs{color:var(--t2);font-size:11.5px;white-space:nowrap;margin-top:2px}
+.hist{margin-top:auto;display:flex;flex-direction:column;gap:3px;padding-bottom:8px}
+.hist .hhd{display:flex;justify-content:space-between;align-items:center}
+.hist .pg{font-size:11px;font-weight:500;color:var(--t2);background:var(--ctl);height:20px;line-height:20px;padding:0 8px;border-radius:99px}
+.hrow{display:flex;gap:8px;align-items:center;height:26px;padding:0 6px;border-radius:var(--rc);font-size:11.5px;min-width:0}
+.hrow b{font-size:8.5px;color:var(--t2);background:var(--ctl);width:26px;height:18px;line-height:18px;text-align:center;border-radius:5px;flex:none}
+.hrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop{border:1.5px dashed color-mix(in srgb,var(--t) 28%,transparent);border-radius:var(--rb);padding:14px 12px;text-align:center;color:var(--t2);font-size:11.5px;display:flex;flex-direction:column;gap:6px}
+.drop b{color:var(--t);font-size:12.5px}
+
+/* centre */
+.main{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden;min-width:0}
+.pv{flex:1;min-height:0;background:#0c0c0e;border-radius:var(--rb);display:grid;place-items:center;overflow:hidden;position:relative}
+.pv img{height:100%;max-width:100%;object-fit:contain;display:block}
+.ov{position:absolute;background:rgba(0,0,0,.58);color:#fff;font-size:11.5px;padding:3px 10px;border-radius:var(--rch);white-space:nowrap}
+.ov.a{left:12px;top:12px}.ov.c{left:12px;bottom:12px;font:600 13px ui-monospace,Menlo,monospace}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--t2);border:1.5px dashed color-mix(in srgb,var(--t) 22%,transparent);border-radius:var(--rb)}
+.empty b{display:block;color:var(--t);font-size:15px;margin-bottom:6px}
+#cutzone{display:flex;flex-direction:column;gap:10px;flex:none;padding:0}
+.tr{display:flex;align-items:center;gap:8px;height:42px;flex:none}
+.tc{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;margin-right:6px}.tc small{font-size:12px;color:var(--t2);font-weight:500}
+.tb{width:34px;height:34px;border-radius:var(--rc);background:var(--ctl);display:grid;place-items:center;color:var(--t)}
+.tb.p{background:var(--acc);color:var(--onacc);width:42px}
+.tb svg{width:13px;height:13px;fill:currentColor}
+.scal{margin-left:auto;display:flex;gap:8px}.scal .btn{height:34px;padding:0 12px}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:var(--rb);padding:10px 12px;position:relative;flex:none}
+.th{display:flex;align-items:center;gap:8px;height:26px;margin-bottom:4px}
+.th .chip{padding:0 10px;height:24px;line-height:24px;border-radius:var(--rch);background:var(--ctl);font-size:11.5px;white-space:nowrap}
+.th .chip.on{background:var(--acc);color:var(--onacc);font-weight:600}
+.th .zl{color:var(--t2);font-size:11.5px}
+.slid{width:86px;height:5px;border-radius:9px;background:var(--ctl);position:relative}.slid i{position:absolute;left:0;top:0;bottom:0;width:8%;background:var(--acc);border-radius:inherit}.slid u{position:absolute;left:8%;top:50%;width:13px;height:13px;margin:-6.5px;background:#fff;border-radius:50%}
+.film{display:flex;gap:1px;height:40px;border-radius:5px;overflow:hidden}.film img{flex:1;min-width:0;height:100%;object-fit:cover}
+.wv{display:flex;align-items:center;gap:1px;height:62px;background:color-mix(in srgb,var(--t) 5%,transparent);border-radius:5px;margin-top:4px}
+.wv i{flex:1;border-radius:1px;background:var(--t2);opacity:.45}.wv i.k{background:var(--seg);opacity:1}
+.legend2{display:flex;gap:10px;color:var(--t2);font-size:10.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
+
+/* droite */
+.right{padding:14px 14px 14px 0;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.rtabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--rch);padding:3px;gap:2px}
+.rtabs span{flex:1;text-align:center;height:28px;line-height:28px;border-radius:var(--rch);color:var(--t2);font-weight:600;white-space:nowrap}
+.rtabs span.on{background:var(--acc);color:var(--onacc)}
+.pane{display:none;flex:1;min-height:0;flex-direction:column;gap:10px}
+.win[data-tab=cut] .pane.cut,.win[data-tab=people] .pane.people,.win[data-tab=dlg] .pane.dlg{display:flex}
+.scroll{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.exp{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px;flex:none}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--t2);font-size:11.5px;white-space:nowrap}.sum b{color:var(--t);font-weight:600}
+.piece{display:grid;grid-template-columns:20px 1fr auto 14px;gap:9px;align-items:center;padding:6px 8px;border-radius:var(--rc);min-width:0}
+.piece.sel{background:var(--ctl);box-shadow:inset 0 0 0 1.5px var(--seg)}
+.piece .n{width:20px;height:20px;border-radius:50%;background:var(--seg);color:#fff;font-weight:700;font-size:11px;display:grid;place-items:center}
+.piece .t b{display:block;font-size:12px}.piece .t span{color:var(--t2);font-size:11.5px}
+.piece .d{font-weight:600}.piece .x{color:var(--t2);font-size:10px}
+.pers{display:grid;grid-template-columns:34px 1fr 18px;gap:10px;align-items:center;padding:6px 8px;border-radius:var(--rc);min-width:0}
+.pers.sel{background:var(--ctl)}
+.pers .av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--ctl);display:grid;place-items:center;color:var(--t2)}
+.pers .t b{display:block;font-size:12.5px}.pers .t span{color:var(--t2);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--t2)}
+.cb.on{background:var(--acc);box-shadow:none;position:relative}
+.cb.on::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.vi{display:inline-flex;gap:2px;align-items:flex-end;height:10px;margin-right:5px;vertical-align:-1px}.vi i{width:2px;background:var(--m);border-radius:1px}
+.info{display:flex;gap:10px;align-items:center;padding:8px 10px;background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:var(--rc);font-size:11.5px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips span{height:22px;line-height:22px;padding:0 9px;border-radius:99px;background:var(--ctl);color:var(--t2);font-size:11px;font-weight:600;white-space:nowrap}
+.chips span.on{background:var(--acc);color:var(--onacc)}
+.ln{display:grid;grid-template-columns:38px 1fr;gap:8px;padding:7px 8px;border-radius:var(--rc);min-width:0}
+.ln .tm{color:var(--t2);font-size:11px;font-variant-numeric:tabular-nums;padding-top:2px}
+.ln .who{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:11.5px}
+.ln .who i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.ln .tx{display:block;margin-top:2px;line-height:1.35;color:var(--t)}
+.ln.sel{background:var(--ctl)}
+.ln .act{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.splitrow{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:var(--rc);background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-weight:600;font-size:12px;margin-top:6px}
+.cursor{display:inline-block;width:2px;height:13px;background:var(--acc);vertical-align:-2px;margin:0 1px}
+
+/* feuille Réglages (étape 9) */
+.veil{position:absolute;inset:48px 0 0 0;background:rgba(0,0,0,.4);display:none;place-items:center;z-index:4}
+.win[data-sheet=set] .veil{display:grid}
+.sheet{width:460px;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--rr)*2 + 2px);padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
+.sheet h2{font-size:16px;font-weight:700}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:30px}
+.rrow .l b{display:block}.rrow .l span{color:var(--t2);font-size:11.5px}
+.refs{background:var(--bg);border:1px solid var(--line);border-radius:var(--rb);padding:12px;display:flex;flex-direction:column;gap:10px}
+
+/* ---------- visite guidée (la nouveauté) ---------- */
+.tour{position:absolute;inset:0;z-index:20;display:none;pointer-events:none}
+.win[data-tour=on] .tour{display:block}
+.dim{position:absolute;inset:0;background:rgba(6,6,9,.62)}
+.win[data-spot=on] .dim{display:none}
+.spot{position:absolute;border-radius:calc(var(--rr) + 4px);box-shadow:0 0 0 9999px rgba(6,6,9,.62);display:none;outline:2px solid var(--acc);outline-offset:3px;transition:all .28s cubic-bezier(.3,.7,.2,1)}
+.win[data-spot=on] .spot{display:block}
+.co{position:absolute;width:340px;background:var(--card);color:var(--t);border:1px solid var(--line);border-radius:calc(var(--rr) + 4px);padding:16px 16px 14px;box-shadow:0 20px 56px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;pointer-events:auto;transition:all .28s cubic-bezier(.3,.7,.2,1)}
+.co.big{width:420px}
+.co .kick{white-space:nowrap;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--t2)}
+.co h3{font-size:16px;font-weight:700;line-height:1.25}
+.co p{color:var(--t);opacity:.86;line-height:1.5;font-size:12.5px}
+.co ul{list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--t);opacity:.86}
+.co li{display:block;position:relative;padding-left:16px}
+.co li::before{content:"";position:absolute;left:3px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.co .foot{display:flex;align-items:center;gap:8px;margin-top:2px}
+.co .foot .sp{flex:1}.co .foot .btn,.co .skip{flex:none;white-space:nowrap}
+.co .foot .btn{height:32px;padding:0 14px}
+.co .dots{display:flex;gap:5px;justify-content:center;margin-top:2px}
+.co .dots i{width:6px;height:6px;border-radius:50%;background:var(--ctl)}.co .dots i.on{background:var(--acc);width:16px;border-radius:9px}.co .dots i.done{background:color-mix(in srgb,var(--acc) 45%,var(--ctl))}
+.co .skip{color:var(--t2);font-size:12px;font-weight:500}
+.co .vgwrap{background:var(--bg);border:1px solid var(--line);border-radius:var(--rb);padding:10px;display:none;overflow:hidden}
+.win[data-nofile=on] .co .vgwrap{display:block}
+.win[data-nofile=on] .co .ex{display:inline-block}
+.co .ex{display:none;font-size:10.5px;font-weight:600;color:var(--t2);background:var(--ctl);padding:0 8px;height:18px;line-height:18px;border-radius:99px}
+.vg{position:relative;display:flex;flex-direction:column;gap:8px;color:var(--t);font-size:12.5px;font-family:inherit}
+.vg>*{pointer-events:none}
+
+/* menu Aide */
+.mbar{width:760px;background:#2a2a2e;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:0 14px;height:30px;display:flex;gap:18px;align-items:center;color:#f2f2f5;font-size:13px;position:relative}
+.mbar b{font-weight:700}
+.mbar .act{background:var(--acc,#0a84ff);padding:3px 10px;border-radius:6px;margin:0 -10px}
+.mmenu{position:absolute;top:34px;left:288px;width:300px;background:#2a2a2e;border:1px solid #3c3c42;border-radius:10px;padding:5px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.mmenu div{padding:4px 10px;border-radius:5px;display:flex;justify-content:space-between;color:#f2f2f5}
+.mmenu .hl{background:#0a84ff}.mmenu .sp{height:1px;padding:0;margin:4px 6px;background:#3c3c42}.mmenu span{color:#9a9aa3}.mmenu .hl span{color:#dbe9ff}
+.arch{max-width:1180px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.arch .box{background:#17171a;border:1px solid #2c2c31;border-radius:12px;padding:16px 18px}
+.arch h3{font-size:14px;margin-bottom:8px}.arch ul{padding-left:18px;color:#c9c9ce;line-height:1.55}.arch li b{color:#fff}
+</style></head>
+<body>
+<div class="top"><h1>mSLICE — visite guidée</h1><span class="sub0">Maquette Flat Round · à valider avant tout code</span></div>
+<div class="ctl">
+  <button id="bTour" class="on" data-p="tour">Visite</button><button data-p="aide">Menu Aide</button><button data-p="arch">Architecture et textes</button>
+  <span class="sep"></span>
+  <button id="bTh">Thème : sombre</button>
+  <button id="bFile">Fichier ouvert : oui</button>
+  <label>Arrondis <input id="rr" type="range" min="0" max="24" value="12"><span id="rrv">12</span></label>
+</div>
+<div class="steps" id="steps"></div>
+<div class="legend" id="legend"></div>
+
+<div class="stage" id="stage">
+<div class="page on" id="p-tour">
+<div class="win" id="win" data-th="sombre" data-tab="cut" data-tour="on" data-spot="off" data-nofile="off" data-sheet="">
+  <div class="bar"><div class="lights"><i></i><i></i><i></i></div><span class="brand"><b>m</b>SLICE</span>
+    <span class="finfo hasfile"><b>Top 5 des répliques cultes de Dustin.mp4</b> · 1080×1920 · H.264 · 1:00,8 · 13,3 Mo</span>
+    <div class="r"><span class="btn ico" title="Agent"><svg viewBox="0 0 16 16"><path d="M8 1.5l1.4 3.6 3.6 1.4-3.6 1.4L8 11.5 6.6 7.9 3 6.5l3.6-1.4z"/></svg></span><span class="btn">Raccourcis <kbd>⌘/</kbd></span><span class="btn ico" id="gear"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg></span></div></div>
+
+  <div class="side" id="side"><div class="h" id="sideH">Fichiers ouverts · 1</div>
+    <div class="file on" id="fileRow"><div class="fi">MP4</div><div style="min-width:0"><div class="fn">Top 5 des r…ustin.mp4</div><div class="fs">1:00 · 13,3 Mo</div></div></div>
+    <div class="hist" id="hist"><div class="hhd"><span class="h" style="padding:0 4px">Fichiers précédents</span><span class="pg">Purger</span></div>
+      <div class="hrow"><b>MP4</b><span>Interview studio.mp4</span></div><div class="hrow"><b>MOV</b><span>Fin de tournage.mov</span></div><div class="hrow"><b>WAV</b><span>Voix off v2.wav</span></div></div>
+    <div class="drop" id="drop"><b>Déposez des fichiers ici</b><span>ou clic droit dans le Finder ▸ Extraire avec mSLICE</span></div></div>
+
+  <div class="main" id="main">
+    <div class="pv hasfile"><img src="assets-protagonistes/ecran.jpg" alt=""><span class="ov a">Top 5 des répliques cultes de Dustin.mp4</span><span class="ov c">0:10.0</span></div>
+    <div class="empty nofile" style="display:none"><div><b>Aucun fichier ouvert</b>Déposez une vidéo ou un son pour commencer.</div></div>
+    <div id="cutzone" class="hasfile">
+      <div class="tr"><span class="tc">0:10.0 <small>/ 1:00.8</small></span>
+        <span class="tb"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></span><span class="tb p"><svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></span><span class="tb"><svg viewBox="0 0 16 16"><path d="M2 2l10 6-10 6zM13 2h2v12h-2z"/></svg></span>
+        <span class="scal"><span class="btn">Entrée <kbd>I</kbd></span><span class="btn">Sortie <kbd>O</kbd></span></span></div>
+      <div class="tw"><div class="th"><span class="zl">Zoom</span><span class="slid"><i></i><u></u></span><span class="zl">1×</span><span style="flex:1"></span><span class="chip on">Aimant</span><span class="chip">⋯</span></div>
+        <div class="film" id="film"></div><div class="wv" id="wv"></div>
+        <div class="legend2"><span><kbd>I</kbd> entrée</span><span><kbd>O</kbd> sortie</span><span><kbd>Espace</kbd> lecture</span><span><kbd>←→</kbd> image</span><span><kbd>⌫</kbd> supprimer</span></div></div>
+    </div>
+  </div>
+
+  <div class="right" id="right">
+    <div class="rtabs" id="rtabs"><span data-t="cut" class="on">Couper</span><span data-t="people">Personnes</span><span data-t="dlg">Dialogues</span></div>
+    <div class="pane cut"><div class="scroll">
+      <div class="card" id="pieces"><div class="hh"><span class="h">Morceaux · 3</span><span class="sub">0:45 gardés sur 1:00</span></div>
+        <div class="piece"><span class="n">1</span><div class="t"><b>Dustin_01</b><span>0:05.0 → 0:20.0</span></div><span class="d">0:15.0</span><span class="x">✕</span></div>
+        <div class="piece sel"><span class="n">2</span><div class="t"><b>Dustin_02</b><span>0:30.0 → 0:45.0</span></div><span class="d">0:15.0</span><span class="x">✕</span></div>
+        <div class="piece"><span class="n">3</span><div class="t"><b>Dustin_03</b><span>0:50.0 → 1:05.0</span></div><span class="d">0:15.0</span><span class="x">✕</span></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:2px"><span class="btn sm" id="silbtn" style="flex:1">Retirer les blancs</span><span class="sub">gain ≈ 4 s</span></div></div>
+    </div>
+    <div class="exp" id="expbar"><div class="sum"><span><b>3 fichiers</b> · mêmes réglages que l'original</span><span>≈ 6,5 Mo</span></div>
+      <div style="display:flex;gap:8px"><span class="btn sand lg" style="flex:1">Exporter 3 morceaux</span><span class="btn lg ico" style="width:40px"><svg viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 12h2M7 12h7"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg></span></div></div></div>
+
+    <div class="pane people"><div class="scroll">
+      <div class="card" id="peopleCard" style="gap:6px"><div class="hh"><span class="h">Qui est dans cette vidéo · 4</span><span class="sub">Tout décocher</span></div>
+        <div class="pers sel"><img class="av" src="assets-protagonistes/dustin.png" alt=""><div class="t"><b>Dustin</b><span><span class="vi"><i style="height:5px"></i><i style="height:10px"></i><i style="height:7px"></i></span>visible 0:19 · parle 0:18</span></div><span class="cb on"></span></div>
+        <div class="pers sel"><img class="av" src="assets-protagonistes/steve.png" alt=""><div class="t"><b>Steve</b><span><span class="vi"><i style="height:6px"></i><i style="height:9px"></i><i style="height:4px"></i></span>visible 0:12 · parle 0:08</span></div><span class="cb on"></span></div>
+        <div class="pers"><img class="av" src="assets-protagonistes/p3.png" alt=""><div class="t"><b>Personnage 3</b><span>visible 0:09</span></div><span class="cb"></span></div>
+        <div class="pers"><span class="av"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6v4M5 3.5v9M8 5.5v5M11 2.5v11M14 6v4"/></svg></span><div class="t"><b>Voix sans visage</b><span>parle 0:14</span></div><span class="cb"></span></div>
+        <div class="info"><div>Deux visages semblent être <b>Dustin</b>. Les réunir ?</div></div></div>
+      <div class="card"><div class="hh"><span class="h">Garder les moments où ils…</span></div><div class="seg"><span class="on">sont visibles</span><span>parlent</span><span>sont seuls</span></div><div class="sub">5 moments · 0:24 au total</div></div>
+    </div>
+    <div class="exp"><div class="sum"><span><b>5 moments</b> · Dustin, Steve</span><span>0:24</span></div><div style="display:flex;gap:8px"><span class="btn lg" style="flex:1">Ajouter aux morceaux</span><span class="btn sand lg" style="flex:1">Exporter…</span></div></div></div>
+
+    <div class="pane dlg"><div class="scroll">
+      <div class="card" id="dlgCard" style="gap:8px"><div class="hh"><span class="h">Dialogues · 12 répliques</span><span class="tag ok">attribuées par la voix</span></div>
+        <div class="chips"><span class="on">Tous</span><span>Dustin · 6</span><span>Steve · 5</span><span>Sans personnage · 1</span></div>
+        <div id="dlgList">
+          <div class="ln"><span class="tm">0:05</span><div><span class="who"><i style="background:#f08a52"></i>Dustin</span><span class="tx">Numéro cinq : on ne touche pas au bouton rouge.</span></div></div>
+          <div class="ln" id="lnFix"><span class="tm">0:12</span><div><span class="who"><i style="background:#5ac8fa"></i>Steve <span class="tag ok" style="margin-left:4px">corrigé · retenu ✓</span></span><span class="tx">Trop tard, c'est déjà fait.</span></div></div>
+          <div class="ln sel" id="lnSplit"><span class="tm">0:19</span><div><span class="who"><i style="background:#f08a52"></i>Dustin</span><span class="tx">Attends, regarde ça… <span class="cursor"></span>non, ne bouge pas, je reviens.</span>
+            <div class="splitrow" id="splitRow">✂︎ Couper en deux ici</div></div></div>
+          <div class="ln"><span class="tm">0:31</span><div><span class="who"><i style="background:#8e8e93"></i>Qui ?</span><span class="tx">On y va, tout le monde dehors !</span></div></div>
+        </div></div>
+    </div>
+    <div class="exp"><div class="sum"><span><b>12 répliques</b> · 0:48</span><span></span></div><div style="display:flex;gap:8px"><span class="btn lg" style="flex:1">Ajouter aux morceaux</span><span class="btn sand lg" style="flex:1">Exporter…</span></div></div></div>
+  </div>
+
+  <div class="veil"><div class="sheet"><h2>Réglages</h2>
+    <div class="rrow"><div class="l"><b>Apparence</b><span>Automatique, clair ou sombre</span></div><div class="seg" style="width:200px"><span class="on">Auto</span><span>Clair</span><span>Sombre</span></div></div>
+    <div class="refs" id="refsCard"><div class="hh"><span class="h" style="color:var(--t)">Bibliothèque de références</span><span class="tag">2 personnes · 5 références</span></div>
+      <div class="rrow"><div class="l"><b>Reconnaître automatiquement les personnes connues</b></div><span class="sw on"></span></div>
+      <div class="sub">mSLICE retient ce que tu nommes et corriges (voix et visages) et s'en sert pour reconnaître les mêmes personnes dans les vidéos suivantes. Rien ne quitte ton Mac.</div>
+      <div><span class="btn sm">Purger la bibliothèque</span></div></div>
+    <div class="rrow"><div class="l"><b>Mise à jour automatique</b></div><span class="sw on"></span></div></div></div>
+
+  <div class="tour" id="tour"><div class="dim"></div><div class="spot" id="spot"></div>
+    <div class="co" id="co"><div class="kick"><span id="kk">Étape 1 sur 10</span><span class="ex">exemple</span></div>
+      <h3 id="ct"></h3><div id="cb"></div>
+      <div class="vgwrap" id="vgwrap"><div class="vg" id="vg" data-th="sombre"></div></div>
+      <div class="dots" id="dots"></div><div class="foot"><span class="skip" id="skip">Passer</span><span class="sp"></span><span class="btn" id="prev">Précédent</span><span class="btn pri" id="next">Suivant</span></div></div></div>
+</div>
+</div>
+
+<div class="page" id="p-aide"><div style="padding:30px 0;display:flex;flex-direction:column;gap:22px;align-items:flex-start">
+  <div class="mbar"><span></span><b>mSLICE</b><span>Fichier</span><span>Édition</span><span>Fenêtre</span><span class="act">Aide</span></div>
+  <div style="position:relative;width:760px;height:150px"><div class="mmenu" style="top:-22px;left:392px;width:310px">
+    <div><span style="color:#f2f2f5">Rechercher</span><span>⌘?</span></div><div class="sp"></div>
+    <div class="hl">Visite guidée de mSLICE…<span></span></div>
+    <div>Raccourcis clavier<span>⌘/</span></div></div></div>
+  <div class="arch" style="grid-template-columns:1fr"><div class="box"><h3>Menu Aide</h3><ul><li>Un menu « Aide » qui n'existe pas encore : <b>Visite guidée de mSLICE…</b> la relance à tout moment (ouvre le premier fichier s'il y en a un, sinon la version « exemple »).</li><li>« Raccourcis clavier ⌘/ » y est aussi rangé (il reste dans Édition).</li></ul></div></div>
+</div></div>
+
+<div class="page" id="p-arch"><div class="arch">
+  <div class="box"><h3>Comportement</h3><ul>
+    <li><b>Premier lancement</b> : la visite s'ouvre seule, une fois (clé <code>tour.seen</code>), 1 s après l'ouverture de la fenêtre ; elle remplace la fenêtre « Une bibliothèque qui apprend », que l'étape 9 reprend. Jamais en version de dev ni en essai automatique.</li>
+    <li><b>Rejouable</b> : menu <b>Aide ▸ Visite guidée de mSLICE…</b>.</li>
+    <li><b>10 étapes</b>, une carte flottante + un halo sur la zone expliquée, le reste de la fenêtre assombri. <b>Suivant / Précédent</b>, flèches ← →, <b>Esc</b> ou « Passer » pour quitter. Points de progression cliquables.</li>
+    <li>La visite <b>ne modifie rien</b> : aucun fichier ouvert, aucun réglage, rien d'exporté. Elle change seulement l'onglet de droite pour montrer l'endroit (et le rétablit à la fin).</li>
+    <li><b>Avec un fichier ouvert</b> : halo sur la vraie interface. <b>Sans fichier</b> (cas du premier lancement) : la carte s'ouvre au centre avec une <b>vignette</b> de la zone (variante « Fichier ouvert : non » ci-dessus), pour ne pas imposer de fichier.</li>
+    <li>Quatre langues, clés <code>tour.*</code> dans un nouveau <code>L10nTour.swift</code>, <code>--check-l10n</code> à jour. Vouvoiement ou tutoiement : <b>tutoiement</b>, comme la fenêtre « bibliothèque ».</li></ul></div>
+  <div class="box"><h3>Modules</h3><ul>
+    <li><code>Tour.swift</code> : modèle (étapes, index, onglet à montrer) + calque SwiftUI posé dans <code>MainView</code> (voile, halo, carte), même jetons que l'appli (<code>Theme</code>).</li>
+    <li>Les zones à éclairer se déclarent par <code>.tourAnchor(.files / .cut / .blanks / .people / .dialogues / .split / .export / .settings)</code> (préférences d'ancrage SwiftUI) : aucune coordonnée en dur.</li>
+    <li><code>AppDelegate</code> : menu Aide, déclenchement au premier lancement.</li>
+    <li>Essais : <code>--selftest-tour</code> (étapes complètes dans les 4 langues, ancres connues, ordre, onglets restitués, clé « vue » posée), plus <code>--check-l10n</code>.</li></ul></div>
+  <div class="box"><h3>Les 10 étapes (texte français)</h3><ul id="texts"></ul></div>
+  <div class="box"><h3>Points à trancher</h3><ul>
+    <li>Garder la fenêtre « bibliothèque » seule en plus de la visite ? <b>Non</b> : l'étape 9 la remplace (la visite se lance pour tout le monde, y compris ceux qui ont déjà vu l'ancienne).</li>
+    <li>Étape 3 : l'exemple montre I / O, Retour arrière et Aimant ; les raccourcis complets restent dans ⌘/.</li>
+    <li>Pas de capture vidéo ni d'animation dans la visite : texte court et halo, légère transition de 0,28 s (coupée avec « réduire les animations »).</li></ul></div>
+</div></div>
+</div>
+
+<script>
+const S=[
+ {id:'welcome',tab:'cut',t:'Bienvenue dans mSLICE',kind:'big',
+  b:'<p>mSLICE sert à <b>élaguer</b> une vidéo ou un son : tu gardes les bons moments, tu retires le reste, et tu exportes. Il embarque un <b>moteur d’apprentissage</b> : il reconnaît les personnages, les voix et les dialogues, et s’améliore avec tes corrections. Cette visite dure une minute et ne touche à rien. Tu pourras la rejouer depuis <b>Aide ▸ Visite guidée</b>.</p>',next:'Commencer'},
+ {id:'files',tab:'cut',sel:'#side',pos:[252,150],t:'Ouvrir ou déposer des fichiers',
+  b:'<ul><li>Dépose des vidéos ou des sons dans la fenêtre, ou clique la zone en pointillés.</li><li>Les fichiers ouverts sont <b>rouverts au prochain lancement</b>.</li><li>Ceux d’une session passée restent dans <b>Fichiers précédents</b> : un clic les rouvre, <b>Purger</b> vide la liste (tes fichiers ne sont pas touchés).</li></ul>'},
+ {id:'cut',tab:'cut',sel:'#cutzone',pos:[430,60],t:'Poser des entrées et des sorties',
+  b:'<ul><li><kbd>I</kbd> marque le début d’un morceau, <kbd>O</kbd> sa fin : il apparaît en orange sur la timeline.</li><li>Un morceau se déplace, se redimensionne, ou se supprime avec <kbd>⌫</kbd>.</li><li>« Aimant » colle les coupes aux images clés.</li></ul>'},
+ {id:'blanks',tab:'cut',sel:'#silbtn',pos:[520,250],t:'Retirer les blancs',
+  b:'<p>Un clic sur <b>Retirer les blancs</b> rogne le silence au début et à la fin de chaque morceau, et à l’intérieur si tu le demandes. mSLICE garde un souffle entre les prises et te dit le temps gagné.</p>'},
+ {id:'people',tab:'people',sel:'#peopleCard',pos:[520,110],t:'Retrouver une personne',
+  b:'<ul><li>L’onglet <b>Personnes</b> liste les visages et les voix de la vidéo : un visage et sa voix forment une seule ligne.</li><li>Le <b>moteur d’apprentissage</b> reconnaît les visages et les voix, et retient chaque nom que tu donnes ou corriges.</li><li>Garde les moments où ils <b>sont visibles</b>, <b>parlent</b> ou <b>sont seuls</b>.</li><li>« Ajouter aux morceaux » les pose sur la timeline.</li></ul>'},
+ {id:'dialogues',tab:'dlg',sel:'#dlgList',pos:[520,90],t:'Qui parle ?',
+  b:'<ul><li>L’onglet <b>Dialogues</b> écrit chaque réplique et l’attribue à celui qui la dit, d’après <b>sa voix</b> et ce qui s’entend.</li><li>Une erreur ? Change le personnage : le <b>moteur d’apprentissage</b> retient ta correction et reclasse les autres répliques.</li></ul>'},
+ {id:'split',tab:'dlg',sel:'#splitRow',pos:[520,420],t:'Couper une réplique en deux',
+  b:'<p>Deux phrases collées dans une seule réplique ? Place le curseur dans le texte, puis <b>Couper en deux ici</b> : la réplique devient deux répliques, chacune avec son personnage et son propre morceau.</p>'},
+ {id:'export',tab:'cut',sel:'#expbar',pos:[520,330],t:'Exporter',
+  b:'<ul><li><b>Exporter N morceaux</b> part tout de suite avec les réglages courants (même format, sans recompression).</li><li>Le bouton réglages à droite ouvre les choix : un fichier par morceau ou un seul, format, son (voix seules), dossier.</li></ul>'},
+ {id:'refs',tab:'cut',sheet:'set',sel:'#refsCard',pos:[836,230],t:'Une bibliothèque qui apprend',
+  b:'<p>Le <b>moteur d’apprentissage</b> range ce que tu nommes et corriges (visages, voix, dialogues) dans la <b>bibliothèque de références</b>, sur ce Mac seulement. Il s’en sert pour <b>reconnaître automatiquement</b> les mêmes personnes et leurs répliques dans les vidéos suivantes, et progresse à chaque correction. Dans les <b>Réglages</b>, tu peux la consulter, la purger ou couper la reconnaissance.</p>'},
+ {id:'end',tab:'cut',t:'C’est tout !',kind:'big',
+  b:'<p>Ouvre un fichier pour essayer. Les raccourcis sont sous <kbd>⌘/</kbd>, et cette visite se rejoue depuis <b>Aide ▸ Visite guidée de mSLICE</b>.</p>',next:'Terminer',noprev:false}
+];
+const N=S.length;
+const win=document.getElementById('win'),spot=document.getElementById('spot'),co=document.getElementById('co');
+let cur=0;
+function relRect(el){const w=win.getBoundingClientRect(),k=w.width/1200,r=el.getBoundingClientRect();return{x:(r.left-w.left)/k,y:(r.top-w.top)/k,w:r.width/k,h:r.height/k}}
+function go(i){
+  cur=Math.max(0,Math.min(N-1,i));const s=S[cur];
+  win.dataset.tab=s.tab;win.dataset.sheet=s.sheet||'';
+  document.getElementById('kk').textContent='Étape '+(cur+1)+' sur '+N;
+  document.getElementById('ct').textContent=s.t;document.getElementById('cb').innerHTML=s.b;
+  co.classList.toggle('big',s.kind==='big');
+  document.getElementById('next').textContent=s.next||(cur===N-1?'Terminer':'Suivant');
+  document.getElementById('prev').style.visibility=cur===0?'hidden':'visible';
+  document.getElementById('skip').style.display=cur===N-1?'none':'';
+  document.getElementById('dots').innerHTML=S.map((_,j)=>`<i class="${j===cur?'on':j<cur?'done':''}"></i>`).join('');
+  const nofile=win.dataset.nofile==='on';
+  const vgw=document.getElementById('vgwrap'),vg=document.getElementById('vg');
+  vgw.style.display='none';
+  const needsDoc=s.sel&&!['#side','#refsCard'].includes(s.sel);
+  requestAnimationFrame(()=>{
+    if(!s.sel){win.dataset.spot='off';place(co,null,[ (1200-(s.kind==='big'?420:340))/2, 270 ]);return}
+    if(nofile&&needsDoc){
+      // sans fichier : carte centrée + vignette de la zone
+      win.dataset.spot='off';
+      const src=document.querySelector(s.sel);vg.innerHTML='';vg.dataset.th=win.dataset.th;
+      vg.style.setProperty('--rr',getComputedStyle(win).getPropertyValue('--rr'));
+      const c=src.cloneNode(true);c.removeAttribute('id');vg.appendChild(c);
+      vgw.style.display='block';
+      requestAnimationFrame(()=>place(co,null,[430,Math.max(40,(800-co.offsetHeight)/2)]));return}
+    const r=relRect(document.querySelector(s.sel));
+    win.dataset.spot='on';
+    const x0=Math.max(6,r.x-4),y0=Math.max(6,r.y-4),x1=Math.min(1194,r.x+r.w+4),y1=Math.min(794,r.y+r.h+4);
+    Object.assign(spot.style,{left:x0+'px',top:y0+'px',width:x1-x0+'px',height:y1-y0+'px'});
+    place(co,null,s.pos);
+  });
+  document.querySelectorAll('#steps button').forEach((b,j)=>b.classList.toggle('on',j===cur));
+}
+function place(el,_,p){el.style.left=p[0]+'px';el.style.top=p[1]+'px'}
+document.getElementById('next').onclick=()=>{cur===N-1?go(0):go(cur+1)};
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('skip').onclick=()=>go(N-1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+document.getElementById('steps').innerHTML=S.map((s,i)=>`<button>${i+1} · ${s.t.replace(/ !$/,'')}</button>`).join('');
+document.getElementById('steps').onclick=e=>{const b=e.target.closest('button');if(b)go([...b.parentNode.children].indexOf(b))};
+// bascules
+document.getElementById('bTh').onclick=e=>{win.dataset.th=win.dataset.th==='sombre'?'clair':'sombre';e.target.textContent='Thème : '+win.dataset.th;go(cur)};
+document.getElementById('bFile').onclick=e=>{const off=win.dataset.nofile==='off';win.dataset.nofile=off?'on':'off';e.target.textContent='Fichier ouvert : '+(off?'non':'oui');
+  document.querySelectorAll('.hasfile').forEach(x=>x.style.display=off?'none':'');
+  document.querySelector('.nofile').style.display=off?'grid':'none';
+  document.getElementById('sideH').textContent=off?'Fichiers ouverts · 0':'Fichiers ouverts · 1';
+  document.getElementById('fileRow').style.display=off?'none':'';
+  document.getElementById('right').style.visibility=off?'hidden':'';
+  go(cur)};
+document.getElementById('rr').oninput=e=>{win.style.setProperty('--rr',e.target.value+'px');document.getElementById('rrv').textContent=e.target.value;go(cur)};
+// pages
+const LEG={tour:"<b>Visite guidée.</b> Utilise les boutons Suivant / Précédent ou les flèches ← →. Bascule le thème, l'arrondi, et « Fichier ouvert : non » (premier lancement : la carte s'ouvre au centre avec une vignette de la zone).",aide:"<b>Menu Aide.</b> Le point d'entrée pour rejouer la visite.",arch:"<b>Architecture et textes.</b> Comportement, modules, textes français des 10 étapes."};
+function show(p){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));document.querySelectorAll('.ctl button[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.getElementById('steps').style.display=p==='tour'?'flex':'none';document.getElementById('legend').innerHTML=LEG[p];fit();if(p==='tour')go(cur)}
+document.querySelectorAll('.ctl button[data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
+// pellicule, onde
+document.getElementById('film').innerHTML=[...Array(16).keys()].map(i=>`<img src="assets-protagonistes/film${i}.jpg" alt="">`).join('');
+(function(){const keep=[[8,33],[50,75],[83,108]];let h='';for(let i=0;i<120;i++){const a=8+Math.abs(Math.sin(i*.37)*Math.cos(i*.11))*46+((i*7919)%13);const k=keep.some(([a0,b0])=>i>=a0&&i<b0);h+=`<i class="${k?'k':''}" style="height:${Math.min(58,a)}px"></i>`}document.getElementById('wv').innerHTML=h})();
+// texte de l'onglet architecture
+document.getElementById('texts').innerHTML=S.map((s,i)=>`<li><b>${i+1}. ${s.t}</b></li>`).join('');
+function fit(){const s=document.getElementById('stage');s.style.zoom=Math.min(1,(innerWidth-56)/1232)}
+addEventListener('resize',()=>{fit();go(cur)});
+fit();show('tour');
+</script>
+</body></html>

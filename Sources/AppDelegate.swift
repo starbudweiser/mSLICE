@@ -87,20 +87,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             capture(to: out); return
         }
         openMainWindow(show: true)
-        if !silent { model.restoreSession(); DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in self?.welcomeLibraryIfNeeded() } }
+        if !silent { model.restoreSession(); DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in self?.tourIfNeeded() } }
         if !queued.isEmpty { handle(queued); queued = [] }
     }
 
-    /// Au premier lancement de la version qui apprend : explique la bibliothèque de références (une seule fois), avec le choix de couper la reconnaissance automatique.
-    func welcomeLibraryIfNeeded() {
+    /// Au premier lancement : la visite guidée s'ouvre seule, une fois (elle reprend l'explication de la bibliothèque de références, étape 9).
+    func tourIfNeeded() {
         let ud = UserDefaults.standard
-        guard !AppModel.isDev, !AppModel.isSelfTest, !ud.bool(forKey: "welcome.refs.seen"), let w = window else { return }
+        guard !AppModel.isDev, !AppModel.isSelfTest, !ud.bool(forKey: TourModel.seenKey), window != nil else { return }
         ud.set(true, forKey: "welcome.refs.seen")
-        let a = NSAlert()
-        a.messageText = L.t("welcome.refs.title"); a.informativeText = L.t("welcome.refs.body")
-        a.addButton(withTitle: L.t("welcome.refs.ok")); a.addButton(withTitle: L.t("welcome.refs.off"))
-        a.beginSheetModal(for: w) { r in if r == .alertSecondButtonReturn { UserDefaults.standard.set(false, forKey: "refs.auto") } }
+        TourModel.shared.start()
     }
+    @objc func startTour() { openMainWindow(show: true); TourModel.shared.start() }
 
     /// Mémorise la taille (pas en plein écran ni en zoom, qui n'ont pas de taille « choisie »).
     func saveWindowSize() {
@@ -235,7 +233,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let win = NSMenu(title: L.t("menu.window"))
         win.addItem(NSMenuItem(title: L.t("menu.minimize"), action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m"))
         let winItem = NSMenuItem(); winItem.submenu = win; main.addItem(winItem)
-        NSApp.mainMenu = main; NSApp.windowsMenu = win
+        let help = NSMenu(title: L.t("menu.help"))
+        help.addItem(item(L.t("menu.tour"), #selector(startTour)))
+        help.addItem(item(L.t("menu.shortcuts"), #selector(shortcutsCmd), ""))
+        let helpItem = NSMenuItem(); helpItem.submenu = help; main.addItem(helpItem)
+        NSApp.mainMenu = main; NSApp.windowsMenu = win; NSApp.helpMenu = help
     }
 
     // MARK: Essais sans fenêtre
@@ -266,6 +268,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let t = self.arg("--time").flatMap(Double.init) { model.player.seek(t) }
             }
             if self.arg("--state") == "shortcuts" { model.showShortcuts = true }
+            if let st = self.arg("--state"), st.hasPrefix("tour") { self.restoreAfterCapture = { TourModel.shared.finish() }; TourModel.shared.start(at: Int(st.dropFirst(5)).map { $0 - 1 } ?? 0) }      // visite guidée : tour:N (N de 1 à 10)
             if let st = self.arg("--state"), st.hasPrefix("find"), let d = model.current {         // onglet Trouver : find-before | find-running | find-results | find-choice | find-added
                 let ud = UserDefaults.standard
                 self.restoreAfterCapture = { ud.removeObject(forKey: "rightTab") }

@@ -80,13 +80,14 @@ struct IntensitySlider: View {
 
 struct MainView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject private var tour = TourModel.shared
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
                 TitleBar(model: model)
                 Rectangle().fill(Theme.line).frame(height: 0.5)
                 HStack(spacing: 0) {
-                    Sidebar(model: model).frame(width: Theme.sidebarWidth)
+                    Sidebar(model: model).frame(width: Theme.sidebarWidth).tourAnchor(.files)
                     Rectangle().fill(Theme.line).frame(width: 0.5)
                     if let d = model.current {
                         EditorCenter(model: model, doc: d, player: model.player).id(d.id)
@@ -104,6 +105,8 @@ struct MainView: View {
             }
         }
         .background(Theme.bg)
+        .overlayPreferenceValue(TourAnchorKey.self) { anchors in if tour.active { TourOverlay(tour: tour, anchors: anchors) } }
+        .animation(.easeOut(duration: 0.2), value: tour.active)
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             for p in providers { _ = p.loadObject(ofClass: URL.self) { url, _ in if let url { DispatchQueue.main.async { AppModel.shared.open([url]) } } } }
             return true
@@ -248,8 +251,10 @@ struct EditorCenter: View {
     var body: some View {
         VStack(spacing: 10) {
             PlayerCard(doc: doc, player: player)
-            TransportBar(model: model, doc: doc, player: player)
-            TimelineCard(model: model, doc: doc, player: player)
+            VStack(spacing: 10) {
+                TransportBar(model: model, doc: doc, player: player)
+                TimelineCard(model: model, doc: doc, player: player)
+            }.tourAnchor(.cut)
         }
         .padding(14).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -406,15 +411,15 @@ struct RightPanel: View {
         VStack(spacing: 10) {
             Segmented(options: [(0, L.t("tab.cut")), (2, L.t("tab.people")), (3, L.t("dlg.title"))], selection: $tab, tabs: true)
             if tab == 3 {
-                DialoguePanel(model: model, doc: doc, dialogues: doc.dialogues)
+                DialoguePanel(model: model, doc: doc, dialogues: doc.dialogues).tourAnchor(.panel)
             } else if tab == 1 {
                 AgentPanel(model: model, chat: AgentChat.shared)
             } else if tab == 2 {
-                FindPanel(model: model, doc: doc, find: doc.find, openEdit: { tab = 0 })
+                FindPanel(model: model, doc: doc, find: doc.find, openEdit: { tab = 0 }).tourAnchor(.panel)
             } else {
                 // Les morceaux défilent s'ils sont nombreux ; la barre d'export reste en bas.
                 ScrollView(.vertical, showsIndicators: false) { PiecesCard(model: model, doc: doc) }
-                ExportBar(model: model, doc: doc)
+                ExportBar(model: model, doc: doc).tourAnchor(.export)
             }
         }
         .padding(.top, 14).padding(.bottom, 14).padding(.trailing, 14)
@@ -518,6 +523,7 @@ struct PiecesCard: View {
                 }
             }
         }
+        .tourAnchor(.blanks)
         .task(id: on) { if on { await doc.ensureSilences() } }
     }
     private var effectiveOpts: ExportOptions { var o = model.opts; if !o.passthrough, o.format == .same { o.format = doc.info.isAudioOnly ? .m4a : .mp4 }; return o }

@@ -493,6 +493,7 @@ final class AppModel: ObservableObject {
 
     func handleKey(_ e: NSEvent) -> Bool {
         if !testMode { guard let win = NSApp.keyWindow, win === mainWindow, !(win.firstResponder is NSText) else { return false } }
+        if TourModel.shared.handleKey(keyCode: e.keyCode) { return true }
         if sheet != .none {
             if e.keyCode == 53 { if sheet == .export { cancelExport() } else if sheet == .options { cancelOptions() } else { closeSheet() }; return true }
             return false

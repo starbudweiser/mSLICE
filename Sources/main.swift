@@ -40,6 +40,11 @@ if let i = CommandLine.arguments.firstIndex(of: "--selftest-dialogues") {
     dispatchMain()
 }
 
+// `mSLICE --selftest-tour` : visite guidée (étapes, textes dans les 4 langues, navigation, onglet rétabli, clés « vue »).
+if CommandLine.arguments.contains("--selftest-tour") {
+    exit(MainActor.assumeIsolated { TourTest.run() })
+}
+
 // `mSLICE --install-model <zip>` : installe le modèle des personnages depuis un zip local (essais et captures, sans fenêtre ni réseau) ; l'empreinte du zip doit être celle du catalogue.
 if let i = CommandLine.arguments.firstIndex(of: "--install-model"), CommandLine.arguments.indices.contains(i + 1) {
     let zip = URL(fileURLWithPath: CommandLine.arguments[i + 1])
