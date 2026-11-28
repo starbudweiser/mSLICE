@@ -39,8 +39,8 @@ comp = ('<div style="background:#131316;border-radius:10px;padding:10px 12px;dis
         '<span style="display:inline-block;width:30px;height:17px;border-radius:99px;background:#f5f5f7;position:relative"><span style="position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#131316"></span></span></div>')
 
 d.add(title(("Design", "Design"), ("Une palette, deux thèmes", "One palette, two themes")) +
-      bi2(f'<figure>{sw_fr}<figcaption>Figure 1 — Sombre (haut) et clair (bas) : seuls le bleu système et l\'orange du « m » sortent du gris chaud.</figcaption></figure>',
-          f'<figure>{sw_en}<figcaption>Figure 1 — Dark (top) and light (bottom): only the system blue and the orange “m” leave the warm grey.</figcaption></figure>') +
+      bi2(f'<figure>{sw_fr}<figcaption>Figure 1 : Sombre (haut) et clair (bas) : seuls le bleu système et l\'orange du « m » sortent du gris chaud.</figcaption></figure>',
+          f'<figure>{sw_en}<figcaption>Figure 1: Dark (top) and light (bottom): only the system blue and the orange “m” leave the warm grey.</figcaption></figure>') +
       bullets([("<b>Mat et plat</b> : des aplats, un filet d'1 px, aucune ombre, aucun flou.", "<b>Matte and flat</b>: flat fills, a 1 px hairline, no shadow, no blur."),
                ("<b>Le « m » orange</b> : le « m » du nom mSLICE prend toujours l'orange du logo.", "<b>The orange “m”</b>: the “m” of the mSLICE name always takes the logo's orange."),
                ("<b>Police du système</b> (SF Pro) ; chiffres de largeur fixe pour les durées.", "<b>System font</b> (SF Pro); fixed-width digits for durations.")]) +
@@ -59,12 +59,12 @@ leg_items = [("Barre du haut", "Top bar", "fichier, agent ✦, raccourcis, thèm
              ("Export", "Export", "barre unique + feuille d'options", "single bar + options sheet")]
 legend_html = '<ol class="legend" style="font-size:11pt">' + "".join(f"<li><b>{a}</b> / {b}<br><span style='color:#4f493f'>{c}<br>{d_}</span></li>" for a, b, c, d_ in leg_items) + "</ol>"
 d.add(title(("Fenêtre", "Window"), ("Une fenêtre, huit zones", "One window, eight zones")) +
-      f'<div style="display:grid;grid-template-columns:62% 1fr;gap:9mm;align-items:start"><figure style="margin:0">{marked("../img/ui-edit-fr-dark.jpg", marks)}<figcaption>Figure 2 — La fenêtre (thème sombre, interface en français). / The window (dark theme, French interface).</figcaption></figure><div>{legend_html}</div></div>',
+      f'<div style="display:grid;grid-template-columns:62% 1fr;gap:9mm;align-items:start"><figure style="margin:0">{marked("../img/ui-edit-fr-dark.jpg", marks)}<figcaption>Figure 2 : La fenêtre (thème sombre, interface en français). / The window (dark theme, French interface).</figcaption></figure><div>{legend_html}</div></div>',
       ("Fenêtre", "Window"))
 
 # 3 --------------------------------------------------------------------------------------------------------------------------------------
 d.add(title(("Couper", "Cut"), ("Le bistouri et la timeline", "The scalpel and the timeline")) +
-      fig((img("../img/timeline-fr.jpg"), img("../img/timeline-en.jpg")), ("Figure 3 — Trois morceaux sur la timeline ; le 2 est sélectionné.", "Figure 3 — Three pieces on the timeline; piece 2 is selected."), shot=True) +
+      fig((img("../img/timeline-fr.jpg"), img("../img/timeline-en.jpg")), ("Figure 3 : Trois morceaux sur la timeline ; le 2 est sélectionné.", "Figure 3: Three pieces on the timeline; piece 2 is selected."), shot=True) +
       text(["<kbd>I</kbd> pose l'entrée, <kbd>O</kbd> pose la sortie et crée le morceau. Vous pouvez en garder autant que vous voulez, et glisser chaque poignée pour ajuster.",
             "<b>Aimant : images clés</b> cale la coupure sur une image clé (utile en copie directe). Le menu <b>…</b> propose <b>Auto : silences début / fin</b> (retire d'un clic le silence du début et de la fin) et le rappel des touches. La forme d'onde prend la couleur de la personne pour les morceaux venus de l'onglet Personnes."],
            ["<kbd>I</kbd> sets the in point, <kbd>O</kbd> sets the out point and creates the piece. Keep as many as you like, and drag each handle to adjust.",
@@ -89,14 +89,14 @@ d.add(title(("Couper", "Cut"), ("Morceaux et barre d'export", "Pieces and export
       ("Couper", "Cut"))
 
 d.add(title(("Couper", "Cut"), ("La feuille d'options", "The options sheet")) +
-      fig((f'<img src="../img/ui-options-fr-dark.jpg" alt="">', f'<img src="../img/ui-options-en-dark.jpg" alt="">'), ("Figure 4 — Trois questions : combien de fichiers, quel format, quel son ; le reste est sous « Plus d'options ».", "Figure 4 — Three questions: how many files, which format, which sound; the rest is under “More options”."), shot=True, width="86%") +
+      fig((f'<img src="../img/ui-options-fr-dark.jpg" alt="">', f'<img src="../img/ui-options-en-dark.jpg" alt="">'), ("Figure 4 : Trois questions : combien de fichiers, quel format, quel son ; le reste est sous « Plus d'options ».", "Figure 4: Three questions: how many files, which format, which sound; the rest is under “More options”."), shot=True, width="86%") +
       bullets([("<b>Combien de fichiers</b> : un par morceau (<code>demo_01</code>…) ou un seul fichier fusionné, M4A compris.", "<b>How many files</b>: one per piece (<code>demo_01</code>…) or a single merged file, M4A included."),
                ("<b>Quel format</b> : copie directe (instantanée, sans perte) ou recompression, MP4, MOV, MKV, WebM, MP3, M4A, WAV, FLAC, AIFF, Opus.", "<b>Which format</b>: direct copy (instant, lossless) or re-encode, MP4, MOV, MKV, WebM, MP3, M4A, WAV, FLAC, AIFF, Opus."),
                ("<b>Quel son</b> : d'origine, ou <b>Voix seules</b> (musique et bruits retirés) ; <b>Blancs</b> : retirer les silences.", "<b>Which sound</b>: original, or <b>Voice only</b> (music and noise removed); <b>Gaps</b>: remove the silences.")]),
       ("Couper", "Cut"))
 
 d.add(title(("Couper", "Cut"), ("Pendant l'export", "During export")) +
-      fig((f'<img src="../img/ui-export-fr-dark.jpg" alt="">', f'<img src="../img/ui-export-en-dark.jpg" alt="">'), ("Figure 4 — La feuille d'export : un fichier par ligne, avec sa progression.", "Figure 4 — The export sheet: one file per line, with its progress."), shot=True, width="86%") +
+      fig((f'<img src="../img/ui-export-fr-dark.jpg" alt="">', f'<img src="../img/ui-export-en-dark.jpg" alt="">'), ("Figure 4 : La feuille d'export : un fichier par ligne, avec sa progression.", "Figure 4: The export sheet: one file per line, with its progress."), shot=True, width="86%") +
       text("L'export ne bloque pas l'appli et s'annule à tout moment. Vos originaux ne sont jamais modifiés.", "Export never blocks the app and can be cancelled at any time. Your originals are never modified.", lead=True, tags=True) +
       note(("Un clic droit dans le Finder propose aussi « Extraire des morceaux avec mSLICE… » et « Élaguer début et fin avec mSLICE… » pour plusieurs fichiers à la fois.", "A right-click in the Finder also offers “Extract pieces with mSLICE…” and “Trim start and end with mSLICE…” for several files at once.")),
       ("Couper", "Cut"))
@@ -109,7 +109,7 @@ d.opener("2", ("Trouver : de l'analyse aux morceaux", "Find: from analysis to pi
 
 cardsimg = lambda l: f'<div style="display:flex;gap:5mm;align-items:flex-start"><img src="../img/pcard-before-{l}.jpg" style="width:60mm;border-radius:9px"><img src="../img/pcard-running-{l}.jpg" style="width:60mm;border-radius:9px"></div>'
 d.add(title(("Trouver", "Find"), ("Avant et pendant l'analyse", "Before and during analysis")) +
-      bi2(f"<figure>{cardsimg('fr')}<figcaption>Figure 5 — À gauche : avant. À droite : en cours.</figcaption></figure>", f"<figure>{cardsimg('en')}<figcaption>Figure 5 — Left: before. Right: running.</figcaption></figure>") +
+      bi2(f"<figure>{cardsimg('fr')}<figcaption>Figure 5 : À gauche : avant. À droite : en cours.</figcaption></figure>", f"<figure>{cardsimg('en')}<figcaption>Figure 5: Left: before. Right: running.</figcaption></figure>") +
       text(["<b>Avant</b> : la carte donne la durée prévue (environ 1 s par minute de vidéo) et rappelle que tout reste sur le Mac.",
             "<b>En cours</b> : on peut continuer à travailler, ou cliquer sur « Annuler »."],
            ["<b>Before</b>: the card gives the expected time (about 1 s per minute of video) and says everything stays on the Mac.",
@@ -168,7 +168,7 @@ d.opener("4", ("Dialogues", "Dialogues"),
          "../img/spot-listen.jpg", ("Dialogues", "Dialogues"), right=True)
 
 d.add(title(("Dialogues", "Dialogues"), ("La liste des répliques", "The list of lines")) +
-      fig((f'<img src="../img/ui-dialogues-fr-dark.jpg" alt="">', f'<img src="../img/ui-dialogues-en-dark.jpg" alt="">'), ("Figure 7 — L'onglet Dialogues : répliques, pastilles de filtre par personnage, piste verte sous la timeline.", "Figure 7 — The Dialogues tab: lines, filter pills per character, lane under the timeline."), shot=True, width="86%") +
+      fig((f'<img src="../img/ui-dialogues-fr-dark.jpg" alt="">', f'<img src="../img/ui-dialogues-en-dark.jpg" alt="">'), ("Figure 7 : L'onglet Dialogues : répliques, pastilles de filtre par personnage, piste verte sous la timeline.", "Figure 7: The Dialogues tab: lines, filter pills per character, lane under the timeline."), shot=True, width="86%") +
       bullets([("<b>Clic</b> : tête de lecture ; <kbd>Espace</kbd> : écoute ; la réplique choisie suit la lecture.", "<b>Click</b>: playhead; <kbd>Space</kbd>: listen; the selected line follows playback."),
                ("<b>Pastilles</b> : « Tous », un personnage (vignette, nombre de répliques), « Sans personnage » ; elles passent à la ligne au lieu de déborder.", "<b>Pills</b>: “All”, a character (thumbnail, line count), “No character”; they wrap instead of overflowing.")]),
       ("Dialogues", "Dialogues"))
@@ -188,7 +188,7 @@ d.add(title(("Agent", "Agent"), ("Discuter avec le fichier", "Talking to your fi
 
 # 7 --------------------------------------------------------------------------------------------------------------------------------------
 d.add(title(("Raccourcis", "Shortcuts"), ("Tout au clavier", "All on the keyboard")) +
-      fig((f'<div class="shot"><img src="../img/ui-shortcuts-fr-dark.jpg" alt=""></div>', f'<div class="shot"><img src="../img/ui-shortcuts-en-dark.jpg" alt=""></div>'), ("Figure 8 — La feuille « Raccourcis clavier » (⌘/).", "Figure 8 — The “Keyboard shortcuts” sheet (⌘/)."), shot=False, width="72%") +
+      fig((f'<div class="shot"><img src="../img/ui-shortcuts-fr-dark.jpg" alt=""></div>', f'<div class="shot"><img src="../img/ui-shortcuts-en-dark.jpg" alt=""></div>'), ("Figure 8 : La feuille « Raccourcis clavier » (⌘/).", "Figure 8: The “Keyboard shortcuts” sheet (⌘/)."), shot=False, width="72%") +
       table((["Touche", "Action"], ["Key", "Action"]),
             [(["<kbd>I</kbd> <kbd>O</kbd>", "entrée · sortie (crée le morceau)"], ["<kbd>I</kbd> <kbd>O</kbd>", "in · out (creates the piece)"]),
              (["<kbd>Espace</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>", "lecture, vitesses"], ["<kbd>Space</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>", "play, speeds"]),
@@ -198,7 +198,7 @@ d.add(title(("Raccourcis", "Shortcuts"), ("Tout au clavier", "All on the keyboar
 
 setimg = lambda l: f'<div style="display:flex;gap:5mm;align-items:flex-start"><img src="../img/win-set-{l}.jpg" style="width:42mm;border-radius:9px;box-shadow:0 1mm 3mm rgba(38,35,30,.25)"><img src="../img/win-setag-{l}.jpg" style="width:42mm;border-radius:9px;box-shadow:0 1mm 3mm rgba(38,35,30,.25)"><img src="../img/win-about-{l}.jpg" style="width:28mm;border-radius:9px;box-shadow:0 1mm 3mm rgba(38,35,30,.25)"></div>'
 d.add(title(("Réglages", "Settings"), ("Réglages et « À propos »", "Settings and “About”")) +
-      bi2(f"<figure>{setimg('fr')}<figcaption>Figure 9 — Général, Agent, À propos.</figcaption></figure>", f"<figure>{setimg('en')}<figcaption>Figure 9 — General, Agent, About.</figcaption></figure>") +
+      bi2(f"<figure>{setimg('fr')}<figcaption>Figure 9 : Général, Agent, À propos.</figcaption></figure>", f"<figure>{setimg('en')}<figcaption>Figure 9: General, Agent, About.</figcaption></figure>") +
       bullets([("<b>Général</b> : langue (français, anglais, espagnol, italien), apparence (clair, sombre, automatique) ; export ; Finder ; <b>bibliothèque de références</b> (reconnaissance automatique, voir ce qui est appris, purger) ; mises à jour.", "<b>General</b>: language (French, English, Spanish, Italian), appearance (light, dark, automatic); export; Finder; <b>reference library</b> (automatic recognition, see what has been learned, clear); updates."),
                ("<b>Agent</b> : autoriser, choisir le moteur, copier la configuration pour d'autres agents ; clés gardées dans le Trousseau.", "<b>Agent</b>: allow, choose the engine, copy the setup for other agents; keys kept in the Keychain."),
                ("<b>À propos</b> : version, licence MIT, crédits, lien « ♥ Soutenir le projet ».", "<b>About</b>: version, MIT licence, credits, “♥ Support the project” link.")]),

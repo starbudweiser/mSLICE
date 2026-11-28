@@ -79,9 +79,9 @@ cardsimg = lambda l: f'<div style="display:flex;gap:5mm;align-items:flex-start">
 d.add(title(("Analyser", "Analyze"), ("Un bouton, quelques secondes", "One button, a few seconds")) +
       bi2(f"<figure>{cardsimg('fr')}<figcaption>Avant l'analyse, puis pendant.</figcaption></figure>", f"<figure>{cardsimg('en')}<figcaption>Before analysis, then while it runs.</figcaption></figure>") +
       text(["Ouvrez l'onglet <b>Personnes</b> et cliquez sur <b>Analyser</b> dans la carte « Trouver dans la vidéo » : environ une seconde par minute de vidéo. Vous pouvez continuer à travailler. Le résultat est gardé pour la prochaine ouverture.",
-            "mSLICE repère les <b>plans</b>, une quarantaine de <b>scènes</b> (feu, foule, nuit, véhicules…) et de <b>sons</b> (parole, musique, rires…). Rien ne sort du Mac."],
+            "mSLICE repère les <b>plans</b>, une quarantaine de <b>scènes</b> (feu, foule, nuit, véhicules…) et de <b>sons</b> (parole, musique, rires…)."],
            ["Open the <b>People</b> tab and click <b>Analyze</b> in the “Find in the video” card: about one second per minute of video. You can keep working. The result is kept for the next time.",
-            "mSLICE spots the <b>shots</b>, about forty <b>scenes</b> (fire, crowd, night, vehicles…) and <b>sounds</b> (speech, music, laughter…). Nothing leaves your Mac."], tags=True) +
+            "mSLICE spots the <b>shots</b>, about forty <b>scenes</b> (fire, crowd, night, vehicles…) and <b>sounds</b> (speech, music, laughter…)."], tags=True) +
       note(("« Explosion » n'existe pas comme scène : essayez le son « Explosions » ou la scène « Feu et flammes ».", "“Explosion” does not exist as a scene: try the “Explosions” sound or the “Fire and flames” scene.")),
       ("Trouver", "Find"))
 
@@ -122,9 +122,9 @@ d.add(title(("Personnes", "People"), ("Garder les moments d'une personne", "Keep
       ("Personnes", "People"))
 
 d.add(title(("Personnes", "People"), ("Une bibliothèque qui apprend", "A library that learns")) +
-      text(["mSLICE retient ce que vous <b>nommez ou corrigez</b>, voix et visages, dans une <b>bibliothèque de références</b> gardée sur ce Mac. Dans les vidéos suivantes, il reconnaît seul les personnes connues et leur donne leur nom. Chaque correction l'enrichit.",
+      text(["mSLICE retient ce que vous <b>nommez ou corrigez</b>, voix et visages, dans une <b>bibliothèque de références</b> gardée sur ce Mac. Dans les vidéos suivantes, il reconnaît seul les personnes connues et leur donne leur nom. Chaque correction sert aux vidéos suivantes.",
             "Un message l'explique au premier lancement. Dans <b>Réglages ▸ Bibliothèque de références</b> : couper la reconnaissance automatique, voir qui est appris (nombre de personnes et de références), ou <b>purger</b> la bibliothèque. Rien ne quitte le Mac."],
-           ["mSLICE remembers what you <b>name or correct</b>, voices and faces, in a <b>reference library</b> kept on this Mac. In your next videos it recognises known people by itself and gives them their name. Every correction enriches it.",
+           ["mSLICE remembers what you <b>name or correct</b>, voices and faces, in a <b>reference library</b> kept on this Mac. In your next videos it recognises known people by itself and gives them their name. Every correction helps in the next videos.",
             "A message explains it at first launch. In <b>Settings ▸ Reference library</b>: switch automatic recognition off, see who has been learned (number of people and references), or <b>clear</b> the library. Nothing leaves the Mac."], lead=True, tags=True) +
       steps([("Vous nommez « Alma » dans une vidéo.", "You name “Alma” in one video."),
              ("mSLICE garde la voix et le visage d'Alma (quelques empreintes, pas de média).", "mSLICE keeps Alma's voice and face (a few fingerprints, no media)."),

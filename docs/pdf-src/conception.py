@@ -12,8 +12,8 @@ d.toc([("1", ("Une appli, un usage", "One app, one job"), "3"), ("2", ("Comment 
 
 # 1 ---------------------------------------------------------------------------------------------------------------------------------------------
 d.opener("1", ("Une appli, un usage", "One app, one job"),
-         ("mSLICE sert à couper : retirer un début inutile, une fin gardée « par sécurité », ou sortir quelques passages d'un long enregistrement. Rien de plus, mais très bien.",
-          "mSLICE is for cutting: drop a useless opening, an ending kept “just in case”, or pull a few passages out of a long recording. Nothing more, but done very well."),
+         ("mSLICE sert à couper : retirer un début inutile, une fin gardée « par sécurité », ou sortir quelques passages d'un long enregistrement.",
+          "mSLICE is for cutting: drop a useless opening, an ending kept “just in case”, or pull a few passages out of a long recording."),
          "../img/spot-slice.jpg", ("Les idées de départ", "The starting ideas"))
 
 d.add(title(("Les idées de départ", "Starting ideas"), ("Trois promesses", "Three promises")) +
@@ -26,7 +26,7 @@ d.add(title(("Les idées de départ", "Starting ideas"), ("Trois promesses", "Th
 
 # 2 ---------------------------------------------------------------------------------------------------------------------------------------------
 d.add(title(("Comment c'est construit", "How it is built"), ("Des briques simples", "Simple building blocks")) +
-      full_fig(D.architecture(), ("Figure 1 — Les parties de mSLICE.", "Figure 1 — mSLICE's parts."), "74%") +
+      full_fig(D.architecture(), ("Figure 1 : Les parties de mSLICE.", "Figure 1: mSLICE's parts."), "74%") +
       enclair(("l'interface pilote des briques simples (lecteur, export, recherche). Le gros calcul de l'analyse tourne dans un petit programme à part, qui rend toute sa mémoire en se terminant.",
                "the interface drives simple blocks (player, export, search). The heavy analysis runs in a small separate program that gives back all its memory when it ends.")) +
       text("Le même moteur sert l'appli et les agents (serveur MCP) : ils font exactement la même chose, avec les mêmes garde-fous.", "The same engine serves the app and the agents (MCP server): they do exactly the same thing, with the same guardrails."),
@@ -39,16 +39,16 @@ d.opener("3", ("Trouver : voir et entendre", "Find: seeing and hearing"),
          "../img/spot-listen.jpg", ("Trouver", "Find"), right=True)
 
 d.add(title(("L'analyse", "Analysis"), ("L'analyse, en bref", "Analysis in brief")) +
-      full_fig(D.analysis(), ("Figure 2 — Une seule lecture du fichier nourrit les trois détecteurs.", "Figure 2 — One read of the file feeds the three detectors."), "86%") +
+      full_fig(D.analysis(), ("Figure 2 : Une seule lecture du fichier nourrit les trois détecteurs.", "Figure 2: One read of the file feeds the three detectors."), "86%") +
       text(["mSLICE lit le fichier <b>une seule fois</b>. Il note où le montage change de plan, ce qu'on voit (feu, foule, nuit…) et ce qu'on entend (musique, rires, paroles…).",
-            "Le résultat est une petite fiche, d'environ 6 Ko par minute, gardée pour la prochaine ouverture. Tout se passe sur votre Mac."],
+            "Le résultat est une petite fiche, d'environ 6 Ko par minute, gardée pour la prochaine ouverture."],
            ["mSLICE reads the file <b>only once</b>. It notes where the edit changes shot, what you see (fire, crowd, night…) and what you hear (music, laughter, speech…).",
-            "The result is a small record, about 6 KB per minute, kept for the next time. Everything happens on your Mac."], tags=True) +
+            "The result is a small record, about 6 KB per minute, kept for the next time."], tags=True) +
       note(("Seules les coupures franches sont détectées, pas les fondus enchaînés.", "Only hard cuts are detected, not dissolves.")),
       ("Analyse", "Analysis"))
 
 d.add(title(("Les critères", "Criteria"), ("Combiner les critères", "Combining criteria")) +
-      full_fig(D.query(), ("Figure 3 — « Le personnage ET le feu, SAUF quand il y a de la musique, en plans entiers ».", "Figure 3 — “The character AND the fire, EXCEPT when there is music, whole shots”."), "86%") +
+      full_fig(D.query(), ("Figure 3 : « Le personnage ET le feu, SAUF quand il y a de la musique, en plans entiers ».", "Figure 3: “The character AND the fire, EXCEPT when there is music, whole shots”."), "86%") +
       bullets([("<b>ET</b> : les deux à la fois (ici le personnage et le feu).", "<b>AND</b>: both at once (here the character and the fire)."),
                ("<b>SAUF</b> : on écarte les passages où l'on entend de la musique.", "<b>EXCEPT</b>: passages with music are dropped."),
                ("<b>Plans entiers</b> : on garde le plan complet, de son premier à son dernier instant.", "<b>Whole shots</b>: the full shot is kept, from its first to its last moment."),
@@ -62,7 +62,7 @@ d.opener("4", ("Les personnes : visages et voix", "People: faces and voices"),
          "../img/spot-faces.jpg", ("Personnes", "People"))
 
 d.add(title(("Le modèle", "The model"), ("Quel modèle choisir ?", "Which model?")) +
-      full_fig(D.models(), ("Figure 4 — Quatre modèles essayés sur 745 visages d'une vraie vidéo.", "Figure 4 — Four models tried on 745 faces from a real video."), "80%") +
+      full_fig(D.models(), ("Figure 4 : Quatre modèles essayés sur 745 visages d'une vraie vidéo.", "Figure 4: Four models tried on 745 faces from a real video."), "80%") +
       table((["Modèle", "Ce que ça donne", "Décision"], ["Model", "What you get", "Decision"]),
             [(["Empreinte d'Apple", "confond les personnes entre elles", "écartée"], ["Apple's built-in", "mixes people up", "dropped"]),
              (["DINOv2-S", "regarde le décor, pas la personne", "écarté"], ["DINOv2-S", "looks at the set, not the person", "dropped"]),
@@ -71,7 +71,7 @@ d.add(title(("Le modèle", "The model"), ("Quel modèle choisir ?", "Which model
       ("Personnes", "People"))
 
 d.add(title(("La chaîne", "The pipeline"), ("De l'image au personnage", "From frame to character")) +
-      full_fig(D.faces(), ("Figure 5 — Reconnaître les personnages, étape par étape.", "Figure 5 — Recognising characters, step by step."), "74%") +
+      full_fig(D.faces(), ("Figure 5 : Reconnaître les personnages, étape par étape.", "Figure 5: Recognising characters, step by step."), "74%") +
       steps([("Une image par seconde : on repère les visages.", "One frame per second: faces are spotted."),
              ("Chaque visage est redressé puis transformé en 512 nombres : son « empreinte ».", "Each face is straightened, then turned into 512 numbers: its “fingerprint”."),
              ("Les visages qui se suivent dans un même plan sont réunis ; les empreintes qui se ressemblent forment un personnage.", "Faces that follow each other in one shot are joined; similar fingerprints form a character."),
@@ -177,7 +177,7 @@ d.add(title(("Sécurité", "Security"), ("Sécurité et vie privée", "Security 
 
 # 6 ---------------------------------------------------------------------------------------------------------------------------------------------
 d.add(title(("Agent", "Agent"), ("L'agent, facultatif", "The agent, optional")) +
-      full_fig(D.agent(), ("Figure 6 — D'un agent comme Claude Code jusqu'à vos fichiers.", "Figure 6 — From an agent such as Claude Code to your files."), "78%") +
+      full_fig(D.agent(), ("Figure 6 : D'un agent comme Claude Code jusqu'à vos fichiers.", "Figure 6: From an agent such as Claude Code to your files."), "78%") +
       text(["L'agent est <b>désactivé par défaut</b> (Réglages ▸ Agent). Un panneau de discussion et un serveur MCP donnent accès aux mêmes <b>23 outils</b> : lire des informations (<code>probe_media</code>, <code>find_scenes</code>…), poser des morceaux (<code>set_segments</code>…), exporter (<code>export</code>…)."],
            ["The agent is <b>off by default</b> (Settings ▸ Agent). A chat panel and an MCP server give access to the same <b>23 tools</b>: read information (<code>probe_media</code>, <code>find_scenes</code>…), place pieces (<code>set_segments</code>…), export (<code>export</code>…)."], tags=True) +
       note(("Exemple : « garde toutes les apparitions d'Alma, sauf quand il y a de la musique, et fusionne ».", "Example: “keep every appearance of Alma, except when there is music, and merge”.")),
@@ -185,7 +185,7 @@ d.add(title(("Agent", "Agent"), ("L'agent, facultatif", "The agent, optional")) 
 
 # 10 --------------------------------------------------------------------------------------------------------------------------------------------
 d.add(title(("Mesures", "Measurements"), ("Ce qui a été mesuré", "What was measured")) +
-      full_fig(D.timing(), ("Figure 7 — Une vidéo de test de 28 min 05 s, en 1080p.", "Figure 7 — A 28 min 05 s test video, in 1080p."), "76%") +
+      full_fig(D.timing(), ("Figure 7 : Une vidéo de test de 28 min 05 s, en 1080p.", "Figure 7: A 28 min 05 s test video, in 1080p."), "76%") +
       table((["Ce qu'on a mesuré", "Résultat"], ["What we measured", "Result"]),
             [(["Analyser 28 min", "25 secondes (objectif : 90) ; 58 Mo de mémoire (objectif : 250)"], ["Analysing 28 min", "25 seconds (target: 90); 58 MB of memory (target: 250)"]),
              (["Reconnaître les personnages", "22 secondes ; 278 Mo avec le modèle chargé (objectif : 300) ; annulation en 0,1 s"], ["Recognising characters", "22 seconds; 278 MB with the model loaded (target: 300); cancel in 0.1 s"]),
