@@ -167,6 +167,8 @@ private struct DialogueList: View {
     @State private var draft = ""
     @State private var nameDraft = ""
     @State private var cursor = 0
+    @State private var handle = EditorHandle()
+    @State private var cutHint = false
 
     var body: some View {
         VStack(spacing: 10) {
@@ -249,11 +251,12 @@ private struct DialogueList: View {
         .selectableSurface(selected: on, rest: Theme.card)
         .overlay(RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous).strokeBorder(Theme.line, lineWidth: 0.5))
         .contentShape(Rectangle())
-        .onTapGesture { if !editing { dialogues.select(l.id) } }                                              // clic simple immédiat (pas d'attente du double-clic)
-        .simultaneousGesture(TapGesture(count: 2).onEnded { if !editing { dialogues.select(l.id); begin(l) } })
+        // Pendant l'édition, les gestes de la ligne sont coupés (`.subviews`) : sinon ils interceptent les clics de la zone de texte et le curseur ne se place pas.
+        .gesture(TapGesture(count: 1).onEnded { dialogues.select(l.id) }, including: editing ? .subviews : .all)                // clic simple immédiat (pas d'attente du double-clic)
+        .simultaneousGesture(TapGesture(count: 2).onEnded { dialogues.select(l.id); begin(l) }, including: editing ? .subviews : .all)
     }
 
-    private func begin(_ l: DialogueLine) { draft = l.text; nameDraft = l.who ?? ""; cursor = 0; dialogues.editing = l.id }
+    private func begin(_ l: DialogueLine) { draft = l.text; nameDraft = l.who ?? ""; cursor = 0; cutHint = false; dialogues.editing = l.id }
 
     /// Choix du personnage d'une réplique : un protagoniste reconnu, un nom déjà employé, ou personne.
     private func speakerMenu(_ l: DialogueLine) -> some View {
@@ -273,15 +276,20 @@ private struct DialogueList: View {
 
     private func editor(_ l: DialogueLine) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            LineEditor(text: $draft, cursor: $cursor).frame(height: 74)
+            LineEditor(text: $draft, cursor: $cursor, handle: handle).frame(height: 74)
                 .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             TextField(L.t("dlg.who.name.ph"), text: $nameDraft).textFieldStyle(.plain).font(.system(size: 12)).padding(.horizontal, 8).frame(height: 26)
                 .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text(L.t("dlg.edit.hint")).font(.system(size: 10.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+            Text(L.t("dlg.edit.hint")).font(.system(size: 10.5)).foregroundStyle(cutHint ? Theme.warn : Theme.text2).fixedSize(horizontal: false, vertical: true)
+            // « Couper en deux ici » sur sa propre ligne (le libellé entier tient) ; la position est lue dans la zone de texte au moment du clic, sans dépendre d'un état copié.
+            Button {
+                let off = handle.characterOffset(in: draft)
+                if off > 0, off < draft.count { commit(l); dialogues.split(l.id, at: off); dialogues.editing = nil }
+                else { withAnimation(.easeOut(duration: 0.15)) { cutHint = true } }
+            } label: { Text(L.t("dlg.split")).lineLimit(1).frame(maxWidth: .infinity) }
+                .buttonStyle(FlatButton(height: 26)).font(.system(size: 11.5)).disabled(draft.count < 2)
             HStack(spacing: 6) {
                 Button { commit(l); dialogues.editing = nil } label: { Text(L.t("dlg.save")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(kind: .primary, height: 26))
-                Button { commit(l); dialogues.split(l.id, at: cursor); dialogues.editing = nil } label: { Text(L.t("dlg.split")).frame(maxWidth: .infinity) }
-                    .buttonStyle(FlatButton(height: 26)).disabled(cursor <= 0 || cursor >= draft.count).opacity(cursor <= 0 || cursor >= draft.count ? 0.4 : 1)
                 Button { dialogues.editing = nil } label: { Text(L.t("dlg.cancel")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(height: 26))
             }.font(.system(size: 11.5))
         }
@@ -458,9 +466,21 @@ private struct CastButton: ButtonStyle {
 }
 
 /// Zone de texte à plusieurs lignes qui rend la position du curseur (pour « couper en deux ici »).
+@MainActor
+final class EditorHandle {
+    weak var tv: NSTextView?
+    /// La position du curseur dans `text`, en caractères (la zone de texte compte en UTF-16).
+    func characterOffset(in text: String) -> Int {
+        guard let tv else { return 0 }
+        let loc = min(max(tv.selectedRange().location, 0), (text as NSString).length)
+        return text.distance(from: text.startIndex, to: String.Index(utf16Offset: loc, in: text))
+    }
+}
+
 private struct LineEditor: NSViewRepresentable {
     @Binding var text: String
     @Binding var cursor: Int
+    var handle: EditorHandle
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> NSScrollView {
         let tv = NSTextView()
@@ -471,6 +491,7 @@ private struct LineEditor: NSViewRepresentable {
         tv.textContainer?.widthTracksTextView = true
         tv.delegate = context.coordinator
         tv.string = text
+        handle.tv = tv
         let sv = NSScrollView(); sv.documentView = tv; sv.hasVerticalScroller = false; sv.drawsBackground = false
         DispatchQueue.main.async { tv.window?.makeFirstResponder(tv) }
         return sv
