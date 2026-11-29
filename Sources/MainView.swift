@@ -589,14 +589,14 @@ struct PeopleFiles: View {
     }
 }
 
-/// Feuille d'options d'export : trois questions (combien de fichiers, quel format, quel son), le dossier, puis un pli « Plus d'options » (noms, codec, qualité).
+/// Feuille d'options d'export : trois questions (combien de fichiers, quel format, quel son), le dossier, puis les noms, le codec et la qualité, toujours visibles (pas de pli).
+/// La taille et la durée estimées sont fixées en bas, avec les boutons : elles se voient sans défiler.
 /// Même feuille pour les morceaux de la timeline et pour les personnes choisies dans l'onglet Personnes.
 struct ExportOptionsSheet: View {
     @ObservedObject var model: AppModel
     @ObservedObject var doc: Doc
     let request: ExportRequest
     var maxHeight: CGFloat = 10_000                     // hauteur disponible dans la fenêtre : au-delà, les questions défilent (titre et boutons restent visibles)
-    @State private var more = UserDefaults.standard.bool(forKey: "capture.more")          // ouvert d'office pour les captures (--more)
     @State private var bodyHeight: CGFloat = 0
 
     private var people: FindModel? { if case .people(let f) = request.kind { return f }; return nil }
@@ -614,16 +614,13 @@ struct ExportOptionsSheet: View {
                     if doc.canClean { question(L.t("exp.q.sound")) { soundChoice } }
                     if doc.info.audio != nil { question(L.t("exp.q.silence")) { silenceChoice } }
                     question(L.t("exp.q.folder")) { folderRow }
-                    Button { withAnimation(.easeOut(duration: 0.15)) { more.toggle() } } label: {
-                        HStack { Text(L.t("exp.more")).font(.system(size: 11.5)).foregroundStyle(Theme.text2); Spacer(); Image(systemName: more ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.text2) }
-                            .frame(height: 24).contentShape(Rectangle())
-                    }.buttonStyle(.plain)
-                    if more { moreOptions }
+                    moreOptions
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(GeometryReader { g in Color.clear.onAppear { bodyHeight = g.size.height }.onChange(of: g.size.height) { _, h in bodyHeight = h } })
             }
-            .frame(height: bodyHeight > 0 ? min(bodyHeight, max(maxHeight - 130, 200)) : nil)
+            .frame(height: bodyHeight > 0 ? min(bodyHeight, max(maxHeight - 170, 200)) : nil)
+            estimates
             HStack(spacing: 8) {
                 Spacer()
                 Button { model.cancelOptions() } label: { Text(L.t("common.cancel")).frame(width: 76) }.buttonStyle(FlatButton(height: 40)).keyboardShortcut(.cancelAction)
@@ -768,13 +765,20 @@ struct ExportOptionsSheet: View {
                     .menuStyle(.borderlessButton).fixedSize()
                 }
             }
-            if people == nil && !doc.segments.isEmpty {
-                let est = Planner.estimate(info: doc.info, segments: doc.segments, opts: eff)
-                HStack(alignment: .firstTextBaseline) { Text(L.t("export.estSize")).font(.system(size: 11.5)).foregroundStyle(Theme.text2); Spacer()
-                    Text("≈ \(Fmt.size(est.bytes))").font(.system(size: 12, weight: .semibold).monospacedDigit()) }
-                HStack(alignment: .firstTextBaseline) { Text(L.t("export.estTime")).font(.system(size: 11.5)).foregroundStyle(Theme.text2); Spacer()
-                    Text("≈ " + (est.seconds < 60 ? "\(Int(est.seconds.rounded(.up))) s" : Fmt.time(est.seconds, decimals: false))).font(.system(size: 12, weight: .semibold).monospacedDigit()) }
-            }
+        }
+    }
+
+    /// Taille et durée estimées (pas pour les personnes) : sur une seule ligne, fixées au-dessus des boutons.
+    @ViewBuilder private var estimates: some View {
+        if people == nil && !doc.segments.isEmpty {
+            let est = Planner.estimate(info: doc.info, segments: doc.segments, opts: eff)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(L.t("export.estSize")).font(.system(size: 11.5)).foregroundStyle(Theme.text2)
+                Text("≈ \(Fmt.size(est.bytes))").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                Spacer(minLength: 10)
+                Text(L.t("export.estTime")).font(.system(size: 11.5)).foregroundStyle(Theme.text2)
+                Text("≈ " + (est.seconds < 60 ? "\(Int(est.seconds.rounded(.up))) s" : Fmt.time(est.seconds, decimals: false))).font(.system(size: 12, weight: .semibold).monospacedDigit())
+            }.lineLimit(1).minimumScaleFactor(0.85)
         }
     }
 

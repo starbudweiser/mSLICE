@@ -124,7 +124,6 @@ enum L {
         "exp.q.format": ["Format", "Format", "Formato", "Formato"],
         "exp.q.sound": ["Son", "Sound", "Sonido", "Audio"],
         "exp.q.folder": ["Enregistrer dans", "Save in", "Guardar en", "Salva in"],
-        "exp.more": ["Plus d'options : noms, numérotation, codec, qualité", "More options: names, numbering, codec, quality", "Más opciones: nombres, numeración, códec, calidad", "Altre opzioni: nomi, numerazione, codec, qualità"],
         "exp.files.each": ["Un fichier par morceau", "One file per piece", "Un archivo por fragmento", "Un file per parte"],
         "exp.files.merged": ["Tout dans un seul fichier", "Everything in one file", "Todo en un solo archivo", "Tutto in un solo file"],
         "exp.files.people.each": ["Un fichier par personne", "One file per person", "Un archivo por persona", "Un file per persona"],
