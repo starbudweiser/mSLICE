@@ -31,6 +31,7 @@ struct SettingsView: View {
     @AppStorage("trashAfter") private var trashAfter = false
     @AppStorage("autoUpdate") private var autoUpdate = true
     @AppStorage("refs.auto") private var refsAuto = true
+    @State private var cleanMode = CleanVoice.chosen == .strong ? 1 : 0
     @State private var refsTick = 0              // relance l'affichage de la bibliothèque après une purge
     @State private var finderOn: Bool? = nil          // inconnu tant que la vérification en tâche de fond n'est pas terminée
     @State private var page = ProcessInfo.processInfo.arguments.contains("--agent-page") ? 1 : 0       // 0 : général, 1 : agent
@@ -97,6 +98,12 @@ struct SettingsView: View {
                         }
                     }
                 }
+            }
+            group(L.t("clean.title")) {
+                row(L.t("clean.quality")) {
+                    Segmented(options: [(0, L.t("clean.natural")), (1, L.t("clean.strong"))], selection: Binding(get: { cleanMode }, set: { cleanMode = $0; CleanVoice.choose($0 == 1 ? .strong : .natural); model.cleanModeChanged() })).frame(width: 220)
+                }
+                Text(L.t("clean.hint")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
             }
             group(L.t("refs.title")) {
                 row(L.t("refs.auto")) { FlatSwitch(isOn: $refsAuto) }

@@ -57,6 +57,16 @@ if let i = CommandLine.arguments.firstIndex(of: "--install-model"), CommandLine.
     dispatchMain()
 }
 
+// `mSLICE --iso-run <entrée.wav> <sortie.wav>` : isolation de voix de macOS seule, sans fenêtre (banc d'essai de la qualité de la voix).
+if let i = CommandLine.arguments.firstIndex(of: "--iso-run"), CommandLine.arguments.indices.contains(i + 2) {
+    let inp = URL(fileURLWithPath: CommandLine.arguments[i + 1]), out = URL(fileURLWithPath: CommandLine.arguments[i + 2])
+    Task { @MainActor in
+        let ok = await VoiceIsolation.run(input: inp, output: out, job: AnalysisJob(), progress: { _ in })
+        print(ok ? "OK" : "ÉCHEC"); exit(ok ? 0 : 1)
+    }
+    dispatchMain()
+}
+
 // `mSLICE --dfn-run <entrée.wav (48 kHz mono)> <sortie.wav>` : débruitage DeepFilterNet3 sans fenêtre (essais de fidélité), sortie en flottants.
 if let i = CommandLine.arguments.firstIndex(of: "--dfn-run"), CommandLine.arguments.indices.contains(i + 2) {
     let a = URL(fileURLWithPath: CommandLine.arguments[i + 1]), b = URL(fileURLWithPath: CommandLine.arguments[i + 2])

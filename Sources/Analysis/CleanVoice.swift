@@ -14,9 +14,19 @@ enum CleanVoice {
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
     }
+    /// Qualité de l'isolation. « Naturelle » (défaut) : DeepFilterNet3 seul, voix fidèle (mesuré : distorsion spectrale 7 à 12 dB). « Renforcée » : isolation de macOS puis DeepFilterNet3,
+    /// retire plus de musique mais robotise la voix (distorsion 14 à 17 dB, 11 à 14 avec DeepFilterNet derrière). Le choix est dans un petit fichier du dossier de l'appli, lu aussi par le processus d'analyse.
+    enum Mode: String, Sendable { case natural, strong }
+    private static var modeFile: URL { Env.supportDir.appendingPathComponent("clean_mode") }
+    static var chosen: Mode { (try? String(contentsOf: modeFile, encoding: .utf8)).flatMap { Mode(rawValue: $0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? .natural }
+    static func choose(_ m: Mode) { try? m.rawValue.write(to: modeFile, atomically: true, encoding: .utf8) }
+    /// Sans le modèle DeepFilterNet (absent d'un build de développement par exemple), seule l'isolation de macOS reste.
+    static var mode: Mode { chosen == .natural && DeepFilterNet.available ? .natural : .strong }
+
     /// ALAC dans un .m4a : AVFoundation s'y place à l'échantillon près, alors qu'il se trompe de plusieurs dizaines de ms en FLAC (sans table de recherche) : le son et l'image restent synchrones après chaque déplacement.
-    static func url(_ info: MediaInfo) -> URL { dir.appendingPathComponent(SessionStore.key(info) + ".voice.m4a") }
-    static var available: Bool { VoiceIsolation.available && Tools.ffmpeg != nil }
+    /// Les pistes « renforcées » gardent l'ancien nom (déjà fabriquées pour beaucoup de fichiers) ; les « naturelles » ont leur propre nom.
+    static func url(_ info: MediaInfo) -> URL { dir.appendingPathComponent(SessionStore.key(info) + (mode == .natural ? ".voice.n.m4a" : ".voice.m4a")) }
+    static var available: Bool { (DeepFilterNet.available || VoiceIsolation.available) && Tools.ffmpeg != nil }
 
     static func exists(_ info: MediaInfo) -> Bool {
         let size = (try? url(info).resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
@@ -42,18 +52,26 @@ enum CleanVoice {
         guard r.status == 0, !job.cancelled else { return false }
         progress(0.05)
         let dfn = DeepFilterNet()
-        let isoShare = dfn == nil ? 0.85 : 0.60
-        guard await VoiceIsolation.run(input: wav, output: iso, job: job, progress: { progress(0.05 + isoShare * $0) }) else { return false }
+        let natural = mode == .natural, isoShare = natural ? 0.0 : (dfn == nil ? 0.85 : 0.60)
+        // « Naturelle » : DeepFilterNet3 seul sur le son d'origine. « Renforcée » : l'isolation de macOS d'abord (puis DeepFilterNet3 sur sa sortie).
+        var source = wav
+        if !natural {
+            guard await VoiceIsolation.run(input: wav, output: iso, job: job, progress: { progress(0.05 + isoShare * $0) }) else { return false }
+            source = iso
+        }
         // L'isolation de macOS retarde le son de ~60 ms sans le dire (latence annoncée : 0) : on mesure ce retard sur le fichier et on le rattrape, sinon la voix est en retard sur l'image.
-        let lag = await onThread { AudioLag.estimate(reference: wav, processed: iso) } ?? 0
-        try? fm.removeItem(at: wav)
-        var final = iso
+        var lag = 0.0
+        if !natural { lag = await onThread { AudioLag.estimate(reference: wav, processed: iso) } ?? 0 }
+        var final = source
         if let dfn {
             let clean = work.appendingPathComponent("clean.wav"), base = 0.05 + isoShare
-            let ok = await onThread { dfn.run(input: iso, output: clean, job: job, progress: { progress(base + (0.90 - base) * $0) }) }
+            let ok = await onThread { dfn.run(input: source, output: clean, job: job, progress: { progress(base + (0.90 - base) * $0) }) }
             if job.cancelled { return false }
             if ok { final = clean }                                         // sinon : la voix isolée par macOS reste la piste
-        }
+            else if natural { return false }
+        } else if natural { return false }
+        if natural { lag = await onThread { AudioLag.estimate(reference: wav, processed: final) } ?? 0 }
+        try? fm.removeItem(at: wav)
         var filter = "anull"
         if lag > 0.004 && lag < 0.5 { filter = String(format: "atrim=start=%.4f,asetpts=PTS-STARTPTS,apad=whole_dur=%.4f", lag, (try? AVAudioFile(forReading: final)).map { Double($0.length) / $0.processingFormat.sampleRate } ?? info.duration) }      // retard rattrapé, longueur conservée
         let f = await Run.exec(ff, ["-v", "error", "-y", "-nostdin", "-i", final.path, "-af", filter, "-c:a", "alac", "-movflags", "+faststart", "-f", "ipod", part.path])

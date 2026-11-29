@@ -305,6 +305,13 @@ final class AppModel: ObservableObject {
         FileMemory.saveOpen(docs.map(\.url.path), current: current?.url.path)
     }
     func persistOpen() { saveOpen() }
+    /// La qualité de « voix seules » a changé : les pistes déjà prêtes ne sont plus celles du nouveau choix (elles se refont au prochain usage) ; on revient au son d'origine.
+    func cleanModeChanged() {
+        for d in docs {
+            d.clean = CleanVoice.exists(d.info) ? .ready : .none
+            if d.voiceOnly { d.voiceOnly = false; if current === d { Task { await player.setVoiceOnly(false, info: d.info) } } }
+        }
+    }
     func purgeHistory() { FileMemory.purge(); refreshPrevious(); flash(L.t("hist.purged")) }
     func forgetPrevious(_ u: URL) { FileMemory.forget(u.path); refreshPrevious() }
 
