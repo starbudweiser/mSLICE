@@ -16,14 +16,25 @@ enum Tools {
     }
 }
 
-/// Permet d'interrompre le processus en cours (bouton Annuler, touche Échap).
+/// Permet d'interrompre les processus ffmpeg en cours (bouton Annuler, touche Échap, fermeture d'un document).
+/// Arrêt immédiat par SIGKILL : sur SIGTERM, ffmpeg 8.0 traite tout le reste du fichier avant de sortir. La sortie partielle est jetée par l'appelant.
+/// Un même jeton peut suivre plusieurs processus (forme d'onde et vignettes d'un document).
 final class CancelToken: @unchecked Sendable {
     private let lock = NSLock()
-    private var proc: Process?
+    private var procs: [Process] = []
     private var flag = false
     var cancelled: Bool { lock.lock(); defer { lock.unlock() }; return flag }
-    func attach(_ p: Process) { lock.lock(); proc = p; let c = flag; lock.unlock(); if c { p.terminate() } }
-    func cancel() { lock.lock(); flag = true; let p = proc; lock.unlock(); p?.terminate() }
+    func attach(_ p: Process) {
+        lock.lock(); defer { lock.unlock() }
+        procs.removeAll { !$0.isRunning }
+        if flag { kill(p) } else { procs.append(p) }
+    }
+    func cancel() {
+        lock.lock(); defer { lock.unlock() }
+        flag = true
+        procs.forEach(kill); procs = []
+    }
+    private func kill(_ p: Process) { if p.isRunning { Foundation.kill(p.processIdentifier, SIGKILL) } }
 }
 
 enum Run {

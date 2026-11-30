@@ -167,13 +167,29 @@ enum SelfTest {
         // 6. annulation : rien ne reste
         var oc = ExportOptions(); oc.passthrough = false; oc.format = .mp4
         var cancelOpts = oc; cancelOpts.folder = dir.path
-        let outsC = Planner.outputs(info: info, segments: [seg(0, min(600, d))], opts: cancelOpts, keyframes: kf)
+        let outsC = Planner.outputs(info: info, segments: [seg(0, d)], opts: cancelOpts, keyframes: kf)
         let runC = await MainActor.run { ExportRun() }
         await MainActor.run { runC.start(info: info, outputs: outsC, opts: cancelOpts, keyframes: kf) }
         try? await Task.sleep(nanoseconds: 1_200_000_000)
+        let tc = Date()
         runC.cancel.cancel()
         while !(await MainActor.run { runC.finished }) { try? await Task.sleep(nanoseconds: 50_000_000) }
+        let stop = Date().timeIntervalSince(tc)
         check(await MainActor.run { runC.cancelled } && !FileManager.default.fileExists(atPath: outsC[0].url.path), "annulation : export interrompu, fichier partiel effacé")
+        check(stop < 2, "annulation : ffmpeg arrêté en \(String(format: "%.2f", stop)) s (moins de 2 s attendues, sur un long fichier)")
+
+        // 7. un même jeton pour deux processus (forme d'onde et vignettes d'un document) : la fermeture les arrête tous
+        if let ff = Tools.ffmpeg {
+            let token = CancelToken(), args = ["-nostdin", "-v", "error", "-re", "-f", "lavfi", "-i", "anullsrc", "-t", "20", "-f", "null", "-"]
+            let t = Date()
+            async let a = Run.exec(ff, args, cancel: token)
+            async let b = Run.exec(ff, args, cancel: token)
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            token.cancel()
+            _ = await (a, b)
+            let took = Date().timeIntervalSince(t)
+            check(took < 3, "annulation : deux processus sur un même jeton arrêtés (\(String(format: "%.2f", took)) s)")
+        }
 
         print(failures == 0 ? "TOUT EST OK" : "\(failures) échec(s)")
         return failures == 0 ? 0 : 1
