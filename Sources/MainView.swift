@@ -143,6 +143,7 @@ struct TitleBar: View {
             }
         }
         .frame(height: Theme.barHeight).padding(.trailing, 16)
+        .background(Theme.chrome)
     }
 }
 
@@ -167,6 +168,7 @@ struct Sidebar: View {
             .onTapGesture { model.chooseFiles() }
         }
         .padding(.horizontal, 12).padding(.vertical, 14)
+        .background(Theme.chrome, ignoresSafeAreaEdges: [])
     }
 }
 

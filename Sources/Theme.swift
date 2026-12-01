@@ -14,27 +14,29 @@ enum Theme {
     }
 
     // Surfaces (sombre / clair)
-    static let bgNS = dyn(0x131316, 0xf5f5f7)           // fond de fenêtre
-    static let cardNS = dyn(0x1c1c1f, 0xffffff)         // cartes de contenu
-    static let ctlNS = dyn(0x2c2c31, 0xebebee)          // contrôles, champs
-    static let lineNS = dyn(0x303035, 0xe0e0e5)         // filets
-    static let textNS = dyn(0xf5f5f7, 0x1d1d1f)
-    static let text2NS = dyn(0x98989f, 0x6e6e73)
-    static let accentNS = dyn(0x0a84ff, 0x007aff)       // choix actifs et bouton principal : bleu système
+    static let bgNS = dyn(0x131316, 0xece3d0)           // fond de fenêtre
+    static let cardNS = dyn(0x1c1c1f, 0xf7f1e3)         // cartes de contenu
+    static let chromeNS = dyn(0x131316, 0xf7f1e3)       // barre de titre et colonne latérale : surface claire du sable
+    static let ctlNS = dyn(0x2c2c31, 0xe1d6bd)          // contrôles, champs
+    static let lineNS = dyn(0x303035, 0xd6c9ab)         // filets
+    static let textNS = dyn(0xf5f5f7, 0x2b2619)
+    static let text2NS = dyn(0x98989f, 0x5c533d)
+    static let accentNS = dyn(0x0a84ff, 0x0369a1)       // choix actifs et bouton principal : bleu système
     static let onAccentNS = dyn(0xffffff, 0xffffff)
     static let brandNS = dyn(0xf08a52, 0xd9622b)        // lettre « m » du nom
     static let segNS = dyn(0xf08a52, 0xd9622b)          // morceaux posés à la main ; ceux d'un protagoniste prennent sa couleur (`Doc.color(of:)`)
-    static let okNS = dyn(0x30d158, 0x3f8f5a)
-    static let warnNS = dyn(0xff9f0a, 0xb7791f)
-    static let dangerNS = rgb(0xff453a)
+    static let okNS = dyn(0x30d158, 0x276038)
+    static let warnNS = dyn(0xff9f0a, 0x764b06)
+    static let dangerNS = dyn(0xff453a, 0x9e2c1b)
     static let playheadNS = rgb(0xff453a)
-    static let sandNS = dyn(0x0a84ff, 0x007aff)         // bouton principal « Exporter » (Flat Round : accent bleu)
+    static let sandNS = dyn(0x0a84ff, 0x0369a1)         // bouton principal « Exporter » (Flat Round : accent bleu)
     static let onSandNS = rgb(0xffffff)
     static let mediaNS = rgb(0x0c0c0e)
     /// Survol et sélection sans encadré (Socle) : voile neutre posé sur le fond de repos, jamais de contour ni de bleu.
-    static let surfaceHover = Color(nsColor: dyn(0xf5f5f7, 0x1d1d1f)).opacity(0.07)
-    static let surfaceSelected = Color(nsColor: dyn(0xf5f5f7, 0x1d1d1f)).opacity(0.13)
+    static let surfaceHover = Color(nsColor: dyn(0xf5f5f7, 0x2b2619)).opacity(0.07)
+    static let surfaceSelected = Color(nsColor: dyn(0xf5f5f7, 0x2b2619)).opacity(0.13)
 
+    static let chrome = Color(nsColor: chromeNS)
     static let bg = Color(nsColor: bgNS), card = Color(nsColor: cardNS), ctl = Color(nsColor: ctlNS), line = Color(nsColor: lineNS)
     static let text = Color(nsColor: textNS), text2 = Color(nsColor: text2NS)
     static let accent = Color(nsColor: accentNS), onAccent = Color(nsColor: onAccentNS)
