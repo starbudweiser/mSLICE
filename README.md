@@ -81,7 +81,7 @@ Un panneau de discussion (Claude Code, API Anthropic, Ollama / LM Studio / OpenA
 ## Documentation (PDF, FR | EN)
 
 Trois documents en double page bilingue (français à gauche, anglais à droite), avec captures de l'appli et schémas : [Conception](docs/pdf/mSLICE-conception-FR-EN.pdf) (principes, architecture, analyse, personnes et voix, dialogues, sécurité, mesures), [Interface](docs/pdf/mSLICE-interface-FR-EN.pdf) (design Flat Round, fenêtre, onglets, états) et [Documentation](docs/pdf/mSLICE-documentation-FR-EN.pdf) (guide d'utilisation). Three bilingual spread documents (French left, English right) with app captures and diagrams: Design, Interface and the user guide.
-Pour les régénérer : `cd docs/pdf-src && python3 conception.py && python3 interface.py && python3 documentation.py` (Brave ou tout Chromium ; les captures viennent d'un film de démonstration généré, jamais d'un extrait protégé, et `docs/demo-src/` n'est pas dans le dépôt).
+Pour les régénérer : `/Volumes/SKYRIM/TOOLS/DESIGN/Socle/pdf/generer.py docs/pdf-src` (modèle commun de Socle, avec un Chromium sans fenêtre ; les captures de l'appli, toutes en mode sombre, viennent de `docs/pdf-src/shots.py` et d'un film de démonstration généré, jamais d'un extrait protégé ; `docs/demo-src/` n'est pas dans le dépôt).
 
 ## Installation
 

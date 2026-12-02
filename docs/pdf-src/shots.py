@@ -26,7 +26,7 @@ TIMELINE = (490, 1040, 1690, 1546)
 CARD = (1704, 560, 2336, 1180)
 
 
-def run(name, video, lang, theme, args=(), idx=None, models=None, wait=3, t=14, size=SIZE):
+def run(name, video, lang, theme, args=(), idx=None, models=None, wait=15, t=14, size=SIZE):
     """Une capture brute (PNG 2x) ; l'index d'analyse est partagé par `idx` (nom), les modèles par `models`."""
     out = os.path.join(S, f"{name}-{lang}-{theme}.png")
     env = dict(os.environ, MSLICE_MODEL_DIR=models or MODELS, MSLICE_INDEX_DIR=os.path.join(S, "idx-" + (idx or name)))
@@ -78,12 +78,12 @@ def save(src, name, box=None, quality=88):
 
 
 def group_cut():
-    for l in ("fr", "en"):
+    for l in ("fr", "en", "fr"):          # le 2e passage en français reprend les vignettes et la forme d'onde déjà en cache
         p = run("edit", DEMO, l, "dark", ["--segments", "8-24,41-52,70-96"], idx="demo")
-        save(p, f"ui-edit-{l}-dark"); save(p, f"panel-edit-{l}", PANEL); save(p, f"timeline-{l}", TIMELINE)
-        save(run("export", DEMO, l, "dark", ["--segments", "8-24,41-52,70-96", "--state", "export"], idx="demo"), f"ui-export-{l}-dark")
-        save(run("options", DEMO, l, "dark", ["--segments", "8-24,41-52,70-96", "--state", "options"], idx="demo"), f"ui-options-{l}-dark")
-        save(run("shortcuts", DEMO, l, "dark", ["--state", "shortcuts"], idx="demo"), f"ui-shortcuts-{l}-dark")
+        save(p, f"ui-edit-{l}"); save(p, f"panel-edit-{l}", PANEL); save(p, f"timeline-{l}", TIMELINE)
+        save(run("export", DEMO, l, "dark", ["--segments", "8-24,41-52,70-96", "--state", "export"], idx="demo"), f"ui-export-{l}")
+        save(run("options", DEMO, l, "dark", ["--segments", "8-24,41-52,70-96", "--state", "options"], idx="demo"), f"ui-options-{l}")
+        save(run("shortcuts", DEMO, l, "dark", ["--state", "shortcuts"], idx="demo"), f"ui-shortcuts-{l}")
         save(run("agent", DEMO, l, "dark", ["--state", "agent"], idx="demo"), f"panel-agent-{l}", PANEL)
 
 
@@ -93,55 +93,56 @@ def group_find():
             shutil.rmtree(os.path.join(S, "idx-fresh"), ignore_errors=True)
             p = run(st, DEMO, l, "dark", ["--state", st], idx="fresh", wait=1.5 if st == "find-running" else 3)
             save(p, "pcard-" + st.split("-")[1] + f"-{l}", CARD)
-        for th in ("dark", "light"):
-            sfx = "" if th == "dark" else "-light"
-            p = run("find-results", DEMO, l, th, ["--state", "find-results", "--recognize"], idx="demo", wait=25)
-            save(p, f"panel-find-results-{l}{sfx}", PANEL)
-            if th == "light": save(p, f"ui-find-results-{l}-light")
-            p = run("find-choice", DEMO, l, th, ["--state", "find-choice", "--recognize", "--find", "person:0,!sound:music"], idx="demo", wait=25, t=60)
-            save(p, f"panel-find-choice-{l}{sfx}", PANEL)
-            if th == "light": save(p, f"ui-find-choice-{l}-light")
+        p = run("find-results", DEMO, l, "dark", ["--state", "find-results", "--recognize"], idx="demo", wait=25)
+        save(p, f"panel-find-results-{l}", PANEL)
+        p = run("find-choice", DEMO, l, "dark", ["--state", "find-choice", "--recognize", "--find", "person:0,!sound:music"], idx="demo", wait=25, t=60)
+        save(p, f"panel-find-choice-{l}", PANEL); save(p, f"ui-find-choice-{l}")
         save(run("find-added", DEMO, l, "dark", ["--state", "find-added", "--recognize", "--find", "person:0,!sound:music"], idx="demo", wait=25, t=60), f"panel-find-added-{l}", PANEL)
 
 
 def group_people():
     for l in ("fr", "en"):
-        for th in ("dark", "light"):
-            sfx = "dark" if th == "dark" else "light"
-            shutil.rmtree(os.path.join(S, "idx-nomodel"), ignore_errors=True)
-            save(run("people-models", DIALOGUE, l, th, ["--state", "find-results"], idx="nomodel", models=os.path.join(S, "no-models"), wait=25), f"panel-people-models-{l}-{sfx}", PANEL)
-            p = run("people-list", DIALOGUE, l, th, ["--state", "find-results", "--recognize", "--voices"], idx="dlg", wait=14)
-            save(p, f"panel-people-list-{l}-{sfx}", PANEL)
-            if th == "dark": save(p, f"ui-people-{l}-dark")
-            save(run("people-moments", DIALOGUE, l, th, ["--state", "find-results", "--recognize", "--voices", "--proto", "p0", "--mode", "speaks"], idx="dlg", wait=14), f"panel-people-moments-{l}-{sfx}", PANEL)
+        shutil.rmtree(os.path.join(S, "idx-nomodel"), ignore_errors=True)
+        os.makedirs(os.path.join(S, "no-models"), exist_ok=True)
+        save(run("people-models", DIALOGUE, l, "dark", ["--state", "find-results"], idx="nomodel", models=os.path.join(S, "no-models"), wait=25), f"panel-people-models-{l}", PANEL)
+        p = run("people-list", DIALOGUE, l, "dark", ["--state", "find-results", "--recognize", "--voices"], idx="dlg", wait=14)
+        save(p, f"panel-people-list-{l}", PANEL); save(p, f"ui-people-{l}")
+        save(run("people-moments", DIALOGUE, l, "dark", ["--state", "find-results", "--recognize", "--voices", "--proto", "p0", "--mode", "speaks"], idx="dlg", wait=14), f"panel-people-moments-{l}", PANEL)
 
 
 def group_dialogues():
     for l in ("fr", "en"):
-        for th in ("dark", "light"):
-            p = run("dialogues", DIALOGUE, l, th, ["--state", "dialogues", "--recognize", "--voices", "--lang", "en-US"], idx="dlg", wait=25)
-            save(p, f"panel-dialogues-who-{l}-{th}", PANEL)
-            if th == "dark": save(p, f"ui-dialogues-{l}-dark")
+        p = run("dialogues", DIALOGUE, l, "dark", ["--state", "dialogues", "--recognize", "--voices", "--lang", "en-US"], idx="dlg", wait=25)
+        save(p, f"panel-dialogues-who-{l}", PANEL); save(p, f"ui-dialogues-{l}")
 
 
 def group_themes():
     """Carte « Chercher par thème » ouverte (le pli est un @State : la version d'essai lit `capture.themes` dans les réglages)."""
     for l in ("fr", "en"):
-        for th in ("dark", "light"):
-            sfx = "" if th == "dark" else "-light"
-            p = run("find-themes", DEMO, l, th, ["--state", "find-results", "--recognize", "-capture.themes", "1"], idx="demo", wait=15, size=(1176, 1500))
-            save(p, f"panel-find-themes-{l}{sfx}", (1704, 1300, 2336, 2560))
+        p = run("find-themes", DEMO, l, "dark", ["--state", "find-results", "--recognize", "-capture.themes", "1"], idx="demo", wait=15, size=(1176, 1500))
+        save(p, f"panel-find-themes-{l}", (1704, 1300, 2336, 2560))
 
 
 def group_more():
     for l in ("fr", "en"):
-        p = run("cut-trim", DIALOGUE, l, "light", ["--segments", "0-30,35-70", "--trim", "0.6"], idx="dlg", wait=10)
-        save(p, f"panel-cut-trim-{l}-light", PANEL); save(p, f"ui-cut-trim-{l}-light")
+        p = run("cut-trim", DIALOGUE, l, "dark", ["--segments", "0-30,35-70", "--trim", "0.6"], idx="dlg", wait=10)
+        save(p, f"panel-cut-trim-{l}", PANEL); save(p, f"ui-cut-trim-{l}")
         shutil.rmtree(os.path.join(S, "idx-fresh2"), ignore_errors=True)
-        p = run("dialogues-extract", DIALOGUE, l, "light", ["-rightTab", "3"], idx="fresh2", wait=6)
-        save(p, f"panel-dialogues-extract-{l}-light", PANEL)
+        p = run("dialogues-extract", DIALOGUE, l, "dark", ["-rightTab", "3"], idx="fresh2", wait=6)
+        save(p, f"panel-dialogues-extract-{l}", PANEL)
 
 
-GROUPS = {"more": group_more, "themes": group_themes, "cut": group_cut, "find": group_find, "people": group_people, "dialogues": group_dialogues}
+def group_windows():
+    """Réglages (Général, Agent) et « À propos », fenêtres seules (capture à 1x : l'appli ne sait pas les rendre en 2x)."""
+    for l in ("fr", "en"):
+        base = [APP, "--theme", "dark", "-AppleLanguages", f"({l})"]
+        for name, extra, flag in (("win-set", [], "--capture-settings"), ("win-setag", ["--agent-page"], "--capture-settings"), ("win-about", [], "--capture-about")):
+            out = os.path.join(S, f"{name}-{l}.png")
+            subprocess.run([base[0], flag, out, *extra, *base[1:]], capture_output=True, timeout=120)
+            if os.path.exists(out): save(out, f"{name}-{l}")
+            else: print("échec", name, l)
+
+
+GROUPS = {"cut": group_cut, "find": group_find, "themes": group_themes, "people": group_people, "dialogues": group_dialogues, "more": group_more, "windows": group_windows}
 if __name__ == "__main__":
     for g in (sys.argv[1:] or GROUPS): GROUPS[g]()

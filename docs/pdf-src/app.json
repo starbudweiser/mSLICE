@@ -1,0 +1,15 @@
+{
+  "nom": "mSLICE",
+  "lettre": 0,
+  "accent": "#d9622b",
+  "version": "1.25.2",
+  "date": ["2 décembre 2026", "December 2, 2026"],
+  "collection": "DESKTOP MAC TOOLKIT",
+  "auteurs": "Starbudweiser & Claude Code (Anthropic)",
+  "licence": "MIT",
+  "depot": "github.com/starbudweiser/mSLICE",
+  "icone": "../../assets/icon-1024.png",
+  "img": "../img",
+  "sortie": "../pdf",
+  "documents": ["conception", "interface", "documentation"]
+}

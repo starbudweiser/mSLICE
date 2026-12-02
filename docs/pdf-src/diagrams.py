@@ -42,14 +42,14 @@ def bi_text(x, y, fr, en, anchor="middle", size=11, es=9.2, weight=700):
 
 # 1. architecture d'ensemble ---------------------------------------------------------------------------------------------------------------------
 def architecture():
-    b = box(10, 8, 395, 56, "Interface", "Édition · Trouver · Agent  /  Edit · Find · Agent", "d")
+    b = box(10, 8, 395, 56, "Interface", "Couper · Personnes · Dialogues · Agent  /  Cut · People · Dialogues · Agent", "d")
     b += box(415, 8, 175, 56, "Extension Finder", "Finder extension", "s")
     for x in (80, 225, 375):
         b += arrow(x, 64, x, 98)
     b += arrow(520, 64, 520, 98, dash=True)
     b += box(10, 100, 140, 56, "Lecteur · timeline", "Player · timeline")
     b += box(160, 100, 130, 56, "Export", None)
-    b += box(300, 100, 140, 56, "Trouver", "Find")
+    b += box(300, 100, 140, 56, "Trouver · Dialogues", "Find · Dialogues")
     b += box(450, 100, 140, 56, "Agent", None)
     b += arrow(370, 156, 370, 192, accent=True)
     b += arrow(520, 156, 520, 192)
@@ -57,7 +57,7 @@ def architecture():
     b += box(450, 194, 140, 66, "Serveur MCP", "MCP server")
     b += arrow(450, 227, 442, 227, dash=True)
     b += arrow(300, 260, 300, 284, accent=True)
-    for x, w, fr, en in [(10, 140, "Sessions", None), (160, 130, "Analyses", "Analyses"), (300, 140, "Visages", "Faces"), (450, 140, "Modèle", "Model")]:
+    for x, w, fr, en in [(10, 140, "Sessions", None), (160, 130, "Analyses", "Analyses"), (300, 140, "Visages et voix", "Faces and voices"), (450, 140, "Modèles", "Models")]:
         b += box(x, 286, w, 44, fr, en if en and en != fr else None, "s", fs=11)
     return svg(340, b)
 

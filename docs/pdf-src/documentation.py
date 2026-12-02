@@ -1,25 +1,22 @@
 """mSLICE — document « Documentation » (FR | EN) : guide d'utilisation en langage simple, de l'installation à l'agent."""
-from lib import *
-
-def pl(name, theme="light"):
-    def im(l): return f'<img src="../img/panel-{name}-{l}-{theme}.jpg" style="width:50mm;border-radius:9px;box-shadow:0 1mm 3mm rgba(38,35,30,.25)">'
-    def go(fr, en):
-        return bi2(f'<div style="display:flex;gap:6mm;align-items:flex-start">{im("fr")}<div style="flex:1">{fr}</div></div>', f'<div style="display:flex;gap:6mm;align-items:flex-start">{im("en")}<div style="flex:1">{en}</div></div>')
-    return go
+from socle_pdf import *
 
 
+def pl(name):
+    """Capture étroite du panneau (sombre, FR et EN) à gauche, texte à côté."""
+    return lambda fr, en: shot_side("panel-" + name, fr, en, "50mm")
 
-d = Doc("documentation", "Documentation", ("Documentation", "Documentation"), "../img/cover-doc.jpg", version="1.23", date=("28 novembre 2026", "November 28, 2026"))
+
+d = Doc("documentation", ("Documentation", "Documentation"), "cover-doc.jpg")
 d.cover(("Le guide d'utilisation : installer, couper, exporter, nettoyer la voix, trouver des scènes, des sons, des personnes et des répliques, piloter par un agent.",
          "The user guide: install, cut, export, clean the voice, find scenes, sounds, people and lines, drive it with an agent."))
-d.toc([("1", ("Prise en main", "Getting started"), "3"), ("2", ("Couper et exporter", "Cutting and exporting"), "5"), ("3", ("Trouver", "Find"), "9"), ("4", ("Les personnes", "People"), "12"),
-       ("5", ("Les dialogues", "Dialogues"), "17"), ("6", ("L'agent", "The agent"), "22"), ("7", ("Réglages et données", "Settings and data"), "24"), ("8", ("Dépannage", "Troubleshooting"), "25"), ("9", ("Licences et soutien", "Licences and support"), "26")])
+d.toc()
 
 # 1 ---------------------------------------------------------------------------------------------------------------------------------------------
 d.opener("1", ("Prise en main", "Getting started"),
          ("mSLICE coupe des fichiers audio et vidéo : on marque les morceaux à garder, puis on les exporte tels quels ou on les fusionne.",
           "mSLICE cuts audio and video files: mark the pieces to keep, then export them as they are or merge them."),
-         "../img/spot-slice.jpg", ("Démarrer", "Start"))
+         "spot-slice.jpg", ("Démarrer", "Start"))
 
 d.add(title(("Installation", "Installation"), ("Quatre gestes", "Four gestures")) +
       cards([("1 · Télécharger", "Prenez le fichier <code>.zip</code> de la dernière version sur GitHub (page « Releases »).", "1 · Download", "Take the latest <code>.zip</code> from GitHub (“Releases” page)."),
@@ -34,6 +31,7 @@ d.add(title(("Installation", "Installation"), ("Quatre gestes", "Four gestures")
       ("Démarrer", "Start"))
 
 # 2 ---------------------------------------------------------------------------------------------------------------------------------------------
+d.chapter("2", ("Couper et exporter", "Cutting and exporting"))
 d.add(title(("Couper", "Cutting"), ("Marquer des morceaux", "Marking pieces")) +
       fig((img("../img/timeline-fr.jpg"), img("../img/timeline-en.jpg")), ("La timeline : vignettes, forme d'onde, morceaux en orange.", "The timeline: thumbnails, waveform, orange pieces."), shot=True) +
       text(["Placez la tête de lecture, puis <kbd>I</kbd> pour l'entrée et <kbd>O</kbd> pour la sortie : le morceau existe. Glissez les poignées pour ajuster. <kbd>⌫</kbd> supprime le morceau, <kbd>⌘Z</kbd> annule.",
@@ -51,7 +49,7 @@ d.add(title(("Exporter", "Exporting"), ("Copie directe ou recompression", "Direc
       table((["Sortie", "Formats"], ["Output", "Formats"]),
             [(["Vidéo", "Identique à l'original, MP4, MOV, MKV, WebM"], ["Video", "Same as source, MP4, MOV, MKV, WebM"]),
              (["Audio", "MP3, M4A, WAV, FLAC, AIFF, Opus"], ["Audio", "MP3, M4A, WAV, FLAC, AIFF, Opus"])]) +
-      note(("<b>Une seule barre d'export</b> : « Exporter N morceaux » exporte tout de suite avec les réglages du fichier d'origine ; le bouton orange à côté ouvre la feuille d'options (combien de fichiers, quel format, quel son ; le reste est sous « Plus d'options »). Fusionner en M4A, même depuis une vidéo à chapitres, fonctionne.", "<b>One export bar</b>: “Export N pieces” exports at once with the source file's settings; the orange button next to it opens the options sheet (how many files, which format, which sound; the rest is under “More options”). Merging into M4A, even from a video with chapters, works.")) +
+      note(("<b>Une seule barre d'export</b> : « Exporter N morceaux » exporte tout de suite avec les réglages du fichier d'origine ; le bouton à côté (icône de réglages) ouvre la feuille d'options : combien de fichiers, quel format, quel son, quels blancs, où enregistrer, et le nom de chaque fichier. Toutes les options restent visibles, et la taille et la durée estimées sont affichées au-dessus des boutons. Fusionner en M4A, même depuis une vidéo à chapitres, fonctionne.", "<b>One export bar</b>: “Export N pieces” exports at once with the source file's settings; the button next to it (settings icon) opens the options sheet: how many files, which format, which sound, which gaps, where to save, and the name of each file. All the options stay visible, and the estimated size and time are shown above the buttons. Merging into M4A, even from a video with chapters, works.")) +
       h3(("Plusieurs fichiers d'un coup", "Several files at once")) +
       text("Dans le Finder, clic droit ▸ « Élaguer début et fin avec mSLICE… » : retirez X secondes au début et Y à la fin de chaque fichier, ou laissez mSLICE retirer les silences. Les originaux ne sont jamais modifiés.",
            "In the Finder, right-click ▸ “Trim start and end with mSLICE…”: remove X seconds at the start and Y at the end of each file, or let mSLICE remove the silences. Originals are never modified."),
@@ -64,7 +62,7 @@ d.add(title(("Nettoyer", "Cleaning"), ("Retirer les blancs", "Remove the gaps"))
 
 d.add(title(("Nettoyer", "Cleaning"), ("Voix seules", "Voice only")) +
       cards([("Écouter", "Le bouton haut-parleur du lecteur bascule entre le son d'origine et une piste où la musique et les bruits sont retirés. La position et la lecture continuent.", "Listen", "The speaker button in the player switches between the original sound and a track with music and noise removed. Position and playback carry on."),
-             ("Comment", "L'isolation de voix de macOS retire la musique et les bruits, puis DeepFilterNet3 (intégré, rien à télécharger) retire le souffle restant. La piste est calculée une fois par fichier, en arrière-plan, puis gardée.", "How", "macOS voice isolation removes music and noise, then DeepFilterNet3 (built in, nothing to download) removes the remaining hiss. The track is computed once per file, in the background, then kept."),
+             ("Comment", "DeepFilterNet3 (intégré, rien à télécharger) retire la musique et le souffle : c'est la qualité « Naturelle », choisie par défaut. La qualité « Renforcée » (Réglages ▸ Voix seules) passe d'abord par l'isolation de voix de macOS : elle retire plus de musique forte, mais la voix peut sonner robotique. La piste est calculée une fois par fichier, en arrière-plan, puis gardée ; changer de qualité la refait au prochain usage.", "How", "DeepFilterNet3 (built in, nothing to download) removes music and hiss: this is the “Natural” quality, the default. The “Strong” quality (Settings ▸ Voice only) first runs macOS voice isolation: it removes more loud music, but the voice can sound robotic. The track is computed once per file, in the background, then kept; changing quality rebuilds it the next time it is used."),
              ("Exporter", "À l'export, cochez <b>Voix seules</b> : le son nettoyé remplace l'original dans vos fichiers (morceaux, fusion, un fichier par personne, ou fichier entier). L'image est copiée ou recompressée comme d'habitude.", "Export", "On export, tick <b>Voice only</b>: the cleaned sound replaces the original in your files (pieces, merge, one file per person, or the whole file). The picture is copied or re-encoded as usual.")], cols=1) +
       note(("Image et son restent synchronisés quand on déplace la tête de lecture. La reconnaissance des voix travaille sur la piste nettoyée : la musique ne compte plus comme de la parole.", "Picture and sound stay in sync when you move the playhead. Voice recognition works on the cleaned track: music no longer counts as speech.")),
       ("Nettoyer", "Cleaning"))
@@ -73,7 +71,7 @@ d.add(title(("Nettoyer", "Cleaning"), ("Voix seules", "Voice only")) +
 d.opener("3", ("Trouver", "Find"),
          ("Repérer les plans, les scènes et les sons d'un fichier avec les outils de macOS (carte « Chercher par thème » de l'onglet Personnes), puis transformer les passages trouvés en morceaux.",
           "Spot a file's shots, scenes and sounds with macOS tools (“Search by theme” card of the People tab), then turn the passages found into pieces."),
-         "../img/spot-listen.jpg", ("Trouver", "Find"), right=True)
+         "spot-listen.jpg", ("Trouver", "Find"), right=True)
 
 cardsimg = lambda l: f'<div style="display:flex;gap:5mm;align-items:flex-start"><img src="../img/pcard-before-{l}.jpg" style="width:52mm;border-radius:9px"><img src="../img/pcard-running-{l}.jpg" style="width:52mm;border-radius:9px"></div>'
 d.add(title(("Analyser", "Analyze"), ("Un bouton, quelques secondes", "One button, a few seconds")) +
@@ -85,13 +83,6 @@ d.add(title(("Analyser", "Analyze"), ("Un bouton, quelques secondes", "One butto
       note(("« Explosion » n'existe pas comme scène : essayez le son « Explosions » ou la scène « Feu et flammes ».", "“Explosion” does not exist as a scene: try the “Explosions” sound or the “Fire and flames” scene.")),
       ("Trouver", "Find"))
 
-def side_img(name):
-    def im(l): return f'<img src="../img/panel-{name}-{l}-light.jpg" style="width:50mm;border-radius:9px;box-shadow:0 1mm 3mm rgba(38,35,30,.25)">'
-    def go(fr, en):
-        return bi2(f'<div style="display:flex;gap:6mm;align-items:flex-start">{im("fr")}<div style="flex:1">{fr}</div></div>', f'<div style="display:flex;gap:6mm;align-items:flex-start">{im("en")}<div style="flex:1">{en}</div></div>')
-    return go
-
-
 d.add(title(("Critères", "Criteria"), ("Combiner ET, SAUF, plans entiers", "Combine AND, EXCEPT, whole shots")) +
       pl("find-choice")("<h4 style='margin-top:0'>Tous les rires</h4><p>Cliquez sur « Rires » (sons), puis « Ajouter ».</p><h4>La nuit, sans musique</h4><p>« Nuit », puis « + Critère » ▸ « Sauf quand… » ▸ Musique.</p><h4>Le feu ET la foule</h4><p>« Feu et flammes », puis « + Critère » ▸ « Et aussi… » ▸ Foule.</p><h4>Plans entiers</h4><p>Garde le plan complet autour de chaque passage.</p>",
                               "<h4 style='margin-top:0'>Every laugh</h4><p>Click “Laughter” (sounds), then “Add”.</p><h4>Night, no music</h4><p>“Night”, then “+ Criterion” ▸ “Except when…” ▸ Music.</p><h4>Fire AND crowd</h4><p>“Fire and flames”, then “+ Criterion” ▸ “And also…” ▸ Crowd.</p><h4>Whole shots</h4><p>Keeps the full shot around each passage.</p>") +
@@ -102,7 +93,7 @@ d.add(title(("Critères", "Criteria"), ("Combiner ET, SAUF, plans entiers", "Com
 d.opener("4", ("Les personnes", "People"),
          ("Qui est dans la vidéo, qui parle, quand : mSLICE reconnaît les visages et les voix, les réunit en une liste de personnes, et garde les moments de chacune.",
           "Who is in the video, who speaks, and when: mSLICE recognises faces and voices, joins them into a list of people, and keeps each one's moments."),
-         "../img/spot-faces.jpg", ("Personnes", "People"))
+         "spot-faces.jpg", ("Personnes", "People"))
 
 d.add(title(("Personnes", "People"), ("Visages et voix, en option", "Faces and voices, optional")) +
       pl("people-models")("<h4 style='margin-top:0'>1 · Visages</h4><p>Onglet Personnes ▸ « Télécharger » (≈ 60 Mo, AuraFace), seulement si vous le voulez. Puis « Reconnaître les personnes » : environ 1 s par minute de vidéo.</p><h4>2 · Voix</h4><p>Un second modèle (CAM++, ≈ 27 Mo) sépare les voix. Chaque voix est liée au visage seul à l'écran pendant qu'elle parle. Les paroles qui se chevauchent ne sont attribuées à personne plutôt qu'à la mauvaise personne.</p><h4>3 · Fichier audio</h4><p>Un fichier audio seul reçoit le même traitement, avec les voix uniquement.</p>",
@@ -136,7 +127,7 @@ d.add(title(("Personnes", "People"), ("Une bibliothèque qui apprend", "A librar
 d.opener("5", ("Les dialogues", "Dialogues"),
          ("Transformer les répliques d'un film ou d'un épisode en une liste où l'on cherche, on écoute et on corrige, puis les envoyer, les exporter ou les couper.",
           "Turn the lines of a film or an episode into a list you search, listen to and correct, then send them, export them or cut them."),
-         "../img/spot-listen.jpg", ("Dialogues", "Dialogues"), right=True)
+         "spot-dialogues.jpg", ("Dialogues", "Dialogues"), right=True)
 
 d.add(title(("Dialogues", "Dialogues"), ("Extraire les répliques", "Extract the lines")) +
       pl("dialogues-extract")("<h4 style='margin-top:0'>D'où vient le texte</h4><p>Des <b>sous-titres</b> intégrés au fichier (SRT, ASS, WebVTT, texte MP4), d'un <b>fichier de sous-titres</b> de même nom à côté, sinon de la <b>transcription</b> de macOS 26, sur l'appareil.</p><h4>Langue</h4><p>mSLICE la devine sur un court extrait au lieu de se fier à la balise du fichier.</p><h4>Calage</h4><p>Le début et la fin de chaque réplique sont recalés sur la parole réelle ; pendant la lecture, la réplique sélectionnée suit ce qu'on entend.</p><h4>Liste</h4><p>Heure, durée, texte. Un clic amène la tête de lecture, <kbd>Espace</kbd> écoute.</p>",
@@ -151,11 +142,11 @@ d.add(title(("Dialogues", "Dialogues"), ("Qui parle ?", "Who speaks?")) +
       ("Dialogues", "Dialogues"))
 
 d.add(title(("Dialogues", "Dialogues"), ("Corriger une réplique", "Fix a line")) +
-      fig((f'<img src="../img/ui-dialogues-fr-dark.jpg" alt="">', f'<img src="../img/ui-dialogues-en-dark.jpg" alt="">'), ("L'onglet Dialogues : répliques colorées par personnage, piste verte sous la timeline.", "The Dialogues tab: lines coloured by character, lane under the timeline."), shot=True, width="70%") +
-      text(["<b>Double-clic</b> sur une réplique : texte, personnage (menu, ou nom tapé), écarter. <b>« Couper en deux ici »</b> : cliquez dans le texte à l'endroit de la coupe, puis sur le bouton (sur sa propre ligne) : la réplique devient deux, chacune avec son temps.",
-            "<b>« Attribuer de nouveau »</b> refait l'attribution automatique sans toucher à vos choix. Un nom tapé pour un personnage reconnu le renomme partout. Les corrections sont gardées avec le fichier."],
-           ["<b>Double-click</b> a line: text, character (menu, or a typed name), discard. <b>“Split in two here”</b>: click in the text where to cut, then the button (on its own line): the line becomes two, each with its own time.",
-            "<b>“Attribute again”</b> redoes the automatic attribution without touching your choices. A name typed for a recognised character renames it everywhere. Corrections are kept with the file."], tags=True),
+      shot("ui-dialogues", ("L'onglet Dialogues : répliques colorées par personnage, piste verte sous la timeline.", "The Dialogues tab: lines coloured by character, lane under the timeline."), width="70%") +
+      text(["<b>Double-clic</b> sur une réplique : texte, personnage (menu, ou nom tapé), écarter. <b>« Fusionner »</b> : ⌘-clic ou ⇧-clic pour choisir des répliques qui se suivent, puis « Fusionner les N répliques » (clic droit : « Fusionner avec la suivante »). <b>« Couper en deux ici »</b> : cliquez dans le texte à l'endroit de la coupe, puis sur le bouton (sur sa propre ligne) : la réplique devient deux, chacune avec son temps.",
+            "<b>« Attribuer de nouveau »</b> refait l'attribution automatique sans toucher à vos choix. Pour corriger le nom d'un personnage, double-cliquez sur sa pastille de filtre (ou clic droit ▸ « Renommer »), ou changez-le sur la carte de la réplique : il est renommé partout. Les corrections sont gardées avec le fichier."],
+           ["<b>Double-click</b> a line: text, character (menu, or a typed name), discard. <b>“Merge”</b>: ⌘-click or ⇧-click to choose lines that follow each other, then “Merge the N lines” (right-click: “Merge with the next line”). <b>“Split in two here”</b>: click in the text where to cut, then the button (on its own line): the line becomes two, each with its own time.",
+            "<b>“Attribute again”</b> redoes the automatic attribution without touching your choices. To fix a character's name, double-click its filter pill (or right-click ▸ “Rename”), or change it on the line's card: it is renamed everywhere. Corrections are kept with the file."], tags=True),
       ("Dialogues", "Dialogues"))
 
 d.add(title(("Dialogues", "Dialogues"), ("Que faire des répliques", "What to do with the lines")) +
@@ -166,6 +157,7 @@ d.add(title(("Dialogues", "Dialogues"), ("Que faire des répliques", "What to do
       ("Dialogues", "Dialogues"))
 
 # 6 ---------------------------------------------------------------------------------------------------------------------------------------------
+d.chapter("6", ("L'agent", "The agent"))
 d.add(title(("Agent", "Agent"), ("Piloter mSLICE avec un agent", "Drive mSLICE with an agent")) +
       text(["L'agent est <b>désactivé par défaut</b> : Réglages ▸ Agent ▸ « Autoriser un agent ». Il crée seulement de nouveaux fichiers : il ne supprime et n'écrase rien.",
             "<b>Panneau de discussion</b> (onglet Agent) : Claude Code, API Anthropic, ou serveur compatible OpenAI (Ollama, LM Studio…)."],
@@ -188,30 +180,31 @@ tools = [("get_state · probe_media", "État de l'appli ; infos sur un fichier",
          ("preview_export · export · batch_trim", "Simuler, exporter, traiter plusieurs fichiers", "Dry-run, export, process several files"),
          ("open_in_app · seek", "Ouvrir un fichier ; placer la tête de lecture", "Open a file; move the playhead")]
 d.add(title(("Agent", "Agent"), ("Les 23 outils, en bref", "The 23 tools, in brief")) +
-      table((["Outil", "À quoi il sert"], ["Tool", "What it is for"]), [([f"<code>{n}</code>", fr], [f"<code>{n}</code>", en]) for n, fr, en in tools]) +
-      note(("Exemple : « garde toutes les apparitions d'Alma, sauf quand il y a de la musique, et fusionne ».", "Example: “keep every appearance of Alma, except when there is music, and merge”.")),
+      table((["Outil", "À quoi il sert"], ["Tool", "What it is for"]), [([f"<code>{n}</code>", fr], [f"<code>{n}</code>", en]) for n, fr, en in tools]),
       ("Agent", "Agent"))
 
 # 6 ---------------------------------------------------------------------------------------------------------------------------------------------
+d.chapter("7", ("Réglages et données", "Settings and data"))
 d.add(title(("Réglages et données", "Settings and data"), ("Où tout se trouve", "Where everything lives")) +
       table((["Réglage", "Effet"], ["Setting", "Effect"]),
             [(["Langue", "Automatique (langue du Mac) ou français, anglais, espagnol, italien"], ["Language", "Automatic (the Mac's language) or French, English, Spanish, Italian"]),
              (["Apparence", "Clair, sombre ou automatique"], ["Appearance", "Light, dark or automatic"]),
              (["Export", "Numérotation, nom du fichier fusionné, révéler dans le Finder, original à la corbeille"], ["Export", "Numbering, merged file name, reveal in Finder, original to the Trash"]),
-             (["Bibliothèque de références", "Reconnaissance automatique des personnes connues ; voir ce qui est appris ; Purger la bibliothèque"], ["Reference library", "Automatic recognition of known people; see what has been learned; Clear the library"]),
+             (["Voix seules", "Qualité de l'isolation : « Naturelle » (défaut) ou « Renforcée »"], ["Voice only", "Isolation quality: “Natural” (default) or “Strong”"]),
+             (["Bibliothèque de références", "Reconnaissance automatique, voir ce qui est appris, purger"], ["Reference library", "Automatic recognition, see what has been learned, clear"]),
              (["Mises à jour", "Installer automatiquement ; Rechercher maintenant"], ["Updates", "Install automatically; Check now"])]) +
       h3(("Ce que mSLICE écrit sur le disque", "What mSLICE writes to disk")) +
       table((["Dossier", "Contenu"], ["Folder", "Content"]),
             [(["<code>Application Support/mSLICE/…</code>", "morceaux (<code>sessions</code>), analyses et dialogues (<code>index</code>), voix nettoyées (<code>clean</code>), modèles (<code>models</code>), bibliothèque de références, journal de l'agent"], ["<code>Application Support/mSLICE/…</code>", "pieces (<code>sessions</code>), analyses and dialogues (<code>index</code>), cleaned voices (<code>clean</code>), models (<code>models</code>), reference library, agent log"])]) +
-      note(("<b>Fichiers ouverts</b> : au lancement, la liste des fichiers ouverts et le fichier courant reviennent comme vous les avez laissés. Les fichiers précédents (ceux qui existent encore) se rouvrent d'un clic depuis l'historique ; <b>Purger</b> l'efface. Supprimer ces dossiers ne touche jamais à vos médias.", "<b>Open files</b>: at launch, the list of open files and the current file come back as you left them. Previous files (those that still exist) reopen with a click from the history; <b>Clear</b> wipes it. Deleting these folders never touches your media.")),
+      note(("<b>Fichiers ouverts</b> : au lancement, la liste et le fichier courant reviennent comme vous les avez laissés. Les fichiers précédents se rouvrent d'un clic ; <b>Purger</b> efface l'historique. Supprimer ces dossiers ne touche jamais à vos médias.", "<b>Open files</b>: at launch, the list and the current file come back as you left them. Previous files reopen with a click; <b>Clear</b> wipes the history. Deleting these folders never touches your media.")),
       ("Réglages", "Settings"))
 
 # 7 ---------------------------------------------------------------------------------------------------------------------------------------------
+d.chapter("8", ("Dépannage", "Troubleshooting"))
 d.add(title(("Dépannage", "Troubleshooting"), ("Questions fréquentes", "Frequently asked questions")) +
       table((["Question", "Réponse"], ["Question", "Answer"]),
             [(["Mon morceau démarre trop tôt.", "En copie directe, la vidéo démarre sur l'image clé précédente. Choisissez « Recompresser » pour couper à l'image près."], ["My piece starts too early.", "With direct copy the video starts on the previous keyframe. Choose “Re-encode” to cut frame-exact."]),
              (["« L'analyse a échoué ».", "macOS n'a pas pu lire le fichier. Réessayez ou essayez un autre fichier."], ["“The analysis failed”.", "macOS could not read the file. Try again or try another file."]),
-             (["Le feu ou la foule n'apparaissent pas.", "La carte Scènes dit ce qui n'a pas été repéré. Combinez les familles avec ET."], ["Fire or crowd do not show up.", "The Scenes card says what was not spotted. Combine families with AND."]),
              (["Deux personnes sont réunies.", "Clic droit sur la personne ▸ « Séparer en deux »."], ["Two people are merged.", "Right-click the person ▸ “Split in two”."]),
              (["La reconnaissance échoue.", "Supprimez le modèle depuis l'onglet Personnes, puis téléchargez-le de nouveau."], ["Recognition fails.", "Remove the model from the People tab, then download it again."]),
              (["Une réplique n'a pas de personnage (« Qui ? »).", "Choisissez-le dans le menu Personnage : l'appli apprend et réattribue les autres répliques."], ["A line has no character (“Who?”).", "Pick it in the Character menu: the app learns and re-attributes the other lines."]),
@@ -222,15 +215,13 @@ d.add(title(("Dépannage", "Troubleshooting"), ("Questions fréquentes", "Freque
       ("Dépannage", "Troubleshooting"))
 
 # 8 ---------------------------------------------------------------------------------------------------------------------------------------------
+d.chapter("9", ("Licences et soutien", "Licences and support"))
 d.add(title(("Licences et soutien", "Licences and support"), ("Libre, et fait pour durer", "Free, and built to last")) +
-      text(["mSLICE est publié sous <b>licence MIT</b> et fait partie du <b>DESKTOP MAC TOOLKIT</b>. Le code est sur <b>github.com/starbudweiser/mSLICE</b>.",
+      identity("mSLICE fait partie du DESKTOP MAC TOOLKIT.", "mSLICE is part of the DESKTOP MAC TOOLKIT.") +
+      text(["mSLICE est publié sous <b>licence MIT</b>. Le code est sur <b>github.com/starbudweiser/mSLICE</b>.",
             "L'appli embarque <b>FFmpeg</b> (LGPL), <b>LAME</b>, <b>mpg123</b>, <b>Opus</b> et <b>libvpx</b>. DeepFilterNet3 (MIT) est intégré. Les modèles optionnels sont <b>AuraFace</b> de fal.ai (visages) et <b>CAM++</b> de 3D-Speaker (voix), tous deux Apache 2.0. Le détail est dans <code>THIRD_PARTY_LICENSES.md</code>."],
-           ["mSLICE is published under the <b>MIT licence</b> and is part of the <b>DESKTOP MAC TOOLKIT</b>. The code is at <b>github.com/starbudweiser/mSLICE</b>.",
+           ["mSLICE is published under the <b>MIT licence</b>. The code is at <b>github.com/starbudweiser/mSLICE</b>.",
             "The app bundles <b>FFmpeg</b> (LGPL), <b>LAME</b>, <b>mpg123</b>, <b>Opus</b> and <b>libvpx</b>. DeepFilterNet3 (MIT) is built in. The optional models are fal.ai's <b>AuraFace</b> (faces) and 3D-Speaker's <b>CAM++</b> (voices), both Apache 2.0. Details are in <code>THIRD_PARTY_LICENSES.md</code>."], lead=True, tags=True) +
       note(("<b>♥ Soutenir le projet</b> : facultatif, aucune fonction bloquée. Lien en bas de la fenêtre « À propos » : github.com/sponsors/starbudweiser.", "<b>♥ Support the project</b>: optional, no feature locked. Link at the bottom of the “About” window: github.com/sponsors/starbudweiser.")) +
-      stats([("23", ("outils d'agent", "agent tools")), ("4", ("langues", "languages")), ("0", ("octet envoyé hors du Mac par l'analyse", "bytes sent off the Mac by analysis")), ("1.23", ("version décrite ici", "version described here"))]),
+      stats([("23", ("outils d'agent", "agent tools")), ("4", ("langues", "languages")), ("0", ("octet envoyé hors du Mac par l'analyse", "bytes sent off the Mac by analysis")), (APP["version"], ("version décrite ici", "version described here"))]),
       ("Licences", "Licences"))
-
-if __name__ == "__main__":
-    out = d.to_pdf(os.path.join(HERE, "..", "pdf"))
-    print(out, d.marks)
