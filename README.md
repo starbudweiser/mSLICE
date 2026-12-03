@@ -18,7 +18,7 @@ Beyond cutting, mSLICE can find things in your files. Everything runs on your Ma
 
 ## Why mSLICE?
 
-mSLICE started as a tool for trimming my own rushes. The People and Dialogues tabs came later, with my personal adventure game, a fan game for fans of the video games of the 1990s and 2000s. To direct my characters' voices, I needed to find how an actor delivered a line in a film or a series, listen to it again with its text and keep it as a reference in mCASTING, the voice-casting app of the DESKTOP MAC TOOLKIT.
+mSLICE started as a tool for trimming my own rushes. The People and Dialogues tabs came later. They help you find how an actor delivers a line in a film or a series, listen to it again with its text and keep it as a reference in mCASTING, the voice-casting app of the DESKTOP MAC TOOLKIT.
 
 The app downloads no video and sends nothing off your Mac. It works on files you already have and never changes the originals. Face and voice recognition run on the Mac, and the reference library can be switched off and cleared in Settings. Films, series, their lines and their actors' voices belong to their authors and rights holders. What you extract from them is for private use: listening, studying or preparing a casting. mSLICE is not meant for republishing these clips, selling them or replacing an actor in a released production.
 
@@ -76,7 +76,7 @@ Un panneau de discussion (Claude Code, API Anthropic, Ollama / LM Studio / OpenA
 
 ## Pourquoi mSLICE ?
 
-mSLICE a commencé comme un outil pour élaguer mes propres rushes. Les onglets Personnes et Dialogues sont venus ensuite, avec mon jeu d'aventure personnel, un jeu de fan pour les fans des jeux vidéo des années 90 et 2000. Pour diriger les voix de mes personnages, j'avais besoin de retrouver dans un film ou une série la façon dont un comédien disait une réplique, de la réécouter avec son texte et de la garder comme référence dans mCASTING, l'outil de casting vocal du DESKTOP MAC TOOLKIT.
+mSLICE a commencé comme un outil pour élaguer mes propres rushes. Les onglets Personnes et Dialogues sont venus ensuite. Ils servent à retrouver dans un film ou une série la façon dont un comédien dit une réplique, à la réécouter avec son texte et à la garder comme référence dans mCASTING, l'outil de casting vocal du DESKTOP MAC TOOLKIT.
 
 L'appli ne télécharge aucune vidéo et n'envoie rien hors de votre Mac. Elle travaille sur des fichiers que vous avez déjà et ne modifie jamais les originaux. La reconnaissance des visages et des voix tourne sur le Mac, et la bibliothèque de références se coupe et se vide dans les Réglages. Les films, les séries, leurs répliques et les voix de leurs comédiens appartiennent à leurs auteurs et à leurs ayants droit. Ce que vous en extrayez est réservé à un usage privé, pour écouter, étudier ou préparer un casting. mSLICE n'est pas fait pour republier ces extraits, les revendre ou remplacer un comédien dans une production diffusée.
 
