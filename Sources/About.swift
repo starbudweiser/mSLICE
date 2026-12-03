@@ -43,6 +43,13 @@ enum About {
         let color: NSColor = secondary ? NSColor(Socle.C.textMuted) : (bold ? NSColor(Socle.C.textStrong) : NSColor(Socle.C.text))
         let a = NSMutableAttributedString(string: text, attributes: [.font: bold ? NSFont.boldSystemFont(ofSize: size) : NSFont.systemFont(ofSize: size), .paragraphStyle: paragraph, .foregroundColor: color])
         if brand { a.addAttribute(.foregroundColor, value: Theme.brandNS, range: NSRange(location: 0, length: 1)) }     // « m » du nom, en couleur
+        else {     // « m » de mSLICE cité dans un texte, en couleur aussi
+            let ns = text as NSString; var r = ns.range(of: "mSLICE")
+            while r.location != NSNotFound {
+                a.addAttribute(.foregroundColor, value: Theme.brandNS, range: NSRange(location: r.location, length: 1))
+                let from = r.location + r.length; r = ns.range(of: "mSLICE", range: NSRange(location: from, length: ns.length - from))
+            }
+        }
         field.attributedStringValue = a
         field.alignment = .center
         field.preferredMaxLayoutWidth = textWidth
@@ -83,6 +90,7 @@ enum About {
             label(L.t("about.tagline")),
             label("Starbudweiser & Claude Code (Anthropic)", bold: true),
             label(L.t("about.license")),
+            label(L.t("about.why"), secondary: true),
             label(L.t("about.disclaimer"), secondary: true),
             label(L.t("about.credit"), secondary: true),
             label(L.t("about.collection"), secondary: true),
