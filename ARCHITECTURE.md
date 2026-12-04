@@ -38,7 +38,7 @@ Appli macOS 14+ (testée sur macOS 27), Swift / SwiftUI + AppKit, design **Flat 
 - **Extension Finder** (`FIFinderSync`, cible `.appex` dans l'appli) qui surveille `/` et `/Volumes` et ajoute en haut du menu : « Extraire des morceaux avec mSLICE… » (un ou plusieurs fichiers) et « Élaguer début et fin avec mSLICE… » (plusieurs fichiers : lot). Elle n'apparaît que pour les types audio / vidéo (UTI `public.audiovisual-content`).
 - L'extension envoie les chemins à l'appli par `mslice://` (NSWorkspace) ; l'appli se lance en second plan si besoin.
 - Au premier lancement, l'appli active l'extension (`pluginkit`) et indique dans les réglages si elle est « Active » ; sinon un bouton ouvre les Réglages Système.
-- **Risque à lever en premier (spike d'une heure)** : une extension Finder signée avec notre certificat local « sKYCRASH Local Signing » peut ne pas être enregistrée par `pluginkit` (il faut parfois un Developer ID). Si c'est le cas, la version locale utilise un repli **Action rapide** (workflow dans `~/Library/Services`, sous-menu « Actions rapides ») et l'entrée directe n'existe que dans la version notarisée.
+- **Risque à lever en premier (spike d'une heure)** : une extension Finder signée avec notre ancien certificat local peut ne pas être enregistrée par `pluginkit` (il faut parfois un Developer ID). Si c'est le cas, la version locale utilise un repli **Action rapide** (workflow dans `~/Library/Services`, sous-menu « Actions rapides ») et l'entrée directe n'existe que dans la version notarisée.
 
 ## 5. Données et persistance
 
