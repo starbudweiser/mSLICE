@@ -13,7 +13,7 @@ DEST="${MSLICE_INSTALL_DIR:-$HOME/Applications/Applications Personnelles}"
 
 # fichiers communs : Socle et mise à jour automatique, recopiés à chaque build
 [ -f "$TOOLS/DESIGN/Socle/swift/Socle.swift" ] && cp "$TOOLS/DESIGN/Socle/swift/Socle.swift" Sources/Socle.swift
-for f in Updater.swift UpdaterView.swift; do [ -f "$TOOLS/MAC/_tools/shared/$f" ] && cp "$TOOLS/MAC/_tools/shared/$f" Sources/$f; done
+for f in Updater.swift UpdaterView.swift; do [ -f "/Volumes/OWC 6To/TAF/DEV/_TOOLS/shared/$f" ] && cp "/Volumes/OWC 6To/TAF/DEV/_TOOLS/shared/$f" Sources/$f; done
 ./ffmpeg/build_ffmpeg.sh
 FF="$HOME/Library/Caches/mSLICE-ffmpeg/out/bin"
 
@@ -51,7 +51,7 @@ xcrun coremlcompiler compile Resources/models/DeepFilterNet3.mlpackage "$APP/Con
 rm -rf build
 
 # Signature : tout (ffmpeg, extension), puis l'extension avec ses droits (sandbox), puis l'appli pour sceller l'extension finale.
-SIGN="$TOOLS/MAC/_tools/sign_app.sh"
+SIGN="/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh"
 if [ -x "$SIGN" ]; then
   "$SIGN" "$APP"
   SIGN_ENTITLEMENTS="$PWD/Resources/Finder.entitlements" SIGN_NO_DEEP=1 "$SIGN" "$APP/Contents/PlugIns/FinderExt.appex"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Publie une version de mSLICE : compile (Apple Silicon, ffmpeg embarqué), signe Developer ID, notarise, agrafe, crée la release GitHub vX.Y.Z.
 # L'appli installée se met à jour toute seule depuis cette release (Updater.swift).
-# Usage : ./release.sh 1.0.0            (notes : _tools/changelogs/mSLICE_<version>.txt, 4 langues obligatoires)
+# Usage : ./release.sh 1.0.0            (notes : DEV/_TOOLS/changelogs/mSLICE_<version>.txt, 4 langues obligatoires)
 #   NO_PUBLISH=1   : compile et notarise seulement ; le paquet reste dans ~/Library/Caches/mSLICE-release/<version>/
 #   PUBLISH_ONLY=1 : publie le paquet déjà préparé (sans recompiler ni renotariser)
 #   REPUBLISH=1    : remplace une release existante
@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 
 VERSION="${1:?Usage : ./release.sh <version>}"
 TAG="v$VERSION"
-TOOLS=/Volumes/SKYRIM/TOOLS/MAC/_tools
+TOOLS="/Volumes/OWC 6To/TAF/DEV/_TOOLS"
 OUT="$HOME/Library/Caches/mSLICE-release/$VERSION"
 ZIP="$OUT/mSLICE-$VERSION-macOS-arm64.zip"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "Modifications non commitées : commitez d'abord." >&2; exit 1; }
