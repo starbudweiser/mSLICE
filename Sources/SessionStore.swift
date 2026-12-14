@@ -34,9 +34,12 @@ enum SessionStore {
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
     }
+    /// Chemin sous une seule écriture des accents. L'appli reçoit « É » composé, le processus d'analyse le reçoit décomposé : sans cela, les deux
+    /// calculaient deux clés différentes et l'appli ne retrouvait jamais le résultat d'un fichier au nom accentué (« L'analyse a échoué »).
+    static func stablePath(_ url: URL) -> String { url.path.precomposedStringWithCanonicalMapping }
     static func key(_ info: MediaInfo) -> String {
         let mtime = (try? info.url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate?.timeIntervalSince1970) ?? 0
-        return SHA256.hash(data: Data("\(info.url.path)|\(info.size)|\(mtime)".utf8)).prefix(10).map { String(format: "%02x", $0) }.joined()
+        return SHA256.hash(data: Data("\(stablePath(info.url))|\(info.size)|\(mtime)".utf8)).prefix(10).map { String(format: "%02x", $0) }.joined()
     }
     struct Session: Codable { var segments: [Segment] = []; var baseName: String?; var mergeName: String? }
     static func load(_ info: MediaInfo) -> Session {

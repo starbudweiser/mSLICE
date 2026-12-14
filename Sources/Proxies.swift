@@ -21,7 +21,7 @@ enum Proxies {
         let dir = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Caches/mSLICE/proxies", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let mtime = (try? info.url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate?.timeIntervalSince1970) ?? 0
-        let key = SHA256.hash(data: Data("\(info.url.path)|\(info.size)|\(mtime)".utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+        let key = SHA256.hash(data: Data("\(SessionStore.stablePath(info.url))|\(info.size)|\(mtime)".utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
         let ext = info.isAudioOnly ? "m4a" : "mov"
         let out = dir.appendingPathComponent(key).appendingPathExtension(ext)
         if FileManager.default.fileExists(atPath: out.path), await isPlayable(out, needsVideo: !info.isAudioOnly) { return out }
