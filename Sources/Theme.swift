@@ -113,7 +113,7 @@ struct Card<Content: View>: View {
 struct SectionTitle: View {
     let text: String
     init(_ t: String) { text = t }
-    var body: some View { Text(text.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(0.4).foregroundStyle(Theme.text2) }
+    var body: some View { Text(text.uppercased()).font(.ui(size: 11, weight: .semibold)).tracking(0.4).foregroundStyle(Theme.text2) }
 }
 
 /// Étiquette (pilule) : sur sa propre ligne, alignée à droite dans les listes.
@@ -123,9 +123,9 @@ struct Tag: View {
     var body: some View {
         HStack(spacing: 3) {
             Text(text)
-            if let s = symbol { Image(systemName: s).font(.system(size: 8.5, weight: .bold)) }
+            if let s = symbol { Image(systemName: s).font(.ui(size: 8.5, weight: .bold)) }
         }
-        .font(.system(size: 10.5, weight: .semibold)).lineLimit(1)
+        .font(.ui(size: 10.5, weight: .semibold)).lineLimit(1)
         .padding(.horizontal, 8).frame(height: 18)
         .foregroundStyle(fg).background(bg, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
     }
@@ -140,7 +140,7 @@ struct FlatButton: ButtonStyle {
     var height: CGFloat = Theme.controlHeight
     func makeBody(configuration c: Configuration) -> some View {
         c.label
-            .font(.system(size: 12.5, weight: kind == .normal ? .medium : .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            .font(.ui(size: 12.5, weight: kind == .normal ? .medium : .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 12).frame(height: height)
             .foregroundStyle(fg).background(bg, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
             .opacity(c.isPressed ? 0.8 : 1)
@@ -154,7 +154,7 @@ struct Key: View {
     let text: String
     init(_ t: String) { text = t }
     var body: some View {
-        Text(text).font(.system(size: 11, weight: .semibold, design: .monospaced))
+        Text(text).font(.ui(size: 11, weight: .semibold, design: .monospaced))
             .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 18)
             .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(Theme.text2.opacity(0.35), lineWidth: 0.5))
@@ -165,10 +165,10 @@ struct Chip: View {
     let text: String; var on = false; var enabled = true
     var body: some View {
         HStack(spacing: 5) {
-            if on { Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)) }
+            if on { Image(systemName: "checkmark").font(.ui(size: 9, weight: .bold)) }
             Text(text).lineLimit(1)
         }
-        .font(.system(size: 11.5, weight: on ? .semibold : .regular))
+        .font(.ui(size: 11.5, weight: on ? .semibold : .regular))
         .padding(.horizontal, 10).frame(height: 24)
         .foregroundStyle(on ? Theme.onAccent : Theme.text).background(on ? Theme.accent : Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
         .opacity(enabled ? 1 : 0.45)
@@ -186,7 +186,7 @@ struct Segmented<T: Hashable>: View {
             ForEach(options.indices, id: \.self) { i in
                 let (v, label) = options[i]
                 Button { selection = v } label: {
-                    Text(label).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(label).font(.ui(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                         .frame(maxWidth: .infinity).frame(height: tabs ? 28 : 26)
                         .foregroundStyle(selection == v ? Theme.onAccent : Theme.text2)
                         .background(selection == v ? Theme.accent : .clear, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))

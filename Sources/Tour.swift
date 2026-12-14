@@ -188,11 +188,11 @@ struct TourCard: View {
         let first = tour.index == 0, last = tour.index == tour.count - 1
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(L.t("tour.kicker", tour.index + 1, tour.count).uppercased()).font(.system(size: 11, weight: .semibold)).tracking(0.4).foregroundStyle(Theme.text2).lineLimit(1)
+                Text(L.t("tour.kicker", tour.index + 1, tour.count).uppercased()).font(.ui(size: 11, weight: .semibold)).tracking(0.4).foregroundStyle(Theme.text2).lineLimit(1)
                 Spacer(minLength: 8)
                 if vignette { Tag(text: L.t("tour.example")) }
             }
-            Text(L.t(step.titleKey())).font(.system(size: 16, weight: .bold)).fixedSize(horizontal: false, vertical: true)
+            Text(L.t(step.titleKey())).font(.ui(size: 16, weight: .bold)).fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(step.bodyKeys().enumerated()), id: \.offset) { _, key in
                     if step.bodyCount > 1 {
@@ -203,7 +203,7 @@ struct TourCard: View {
                     } else { Self.md(key).fixedSize(horizontal: false, vertical: true) }
                 }
             }
-            .font(.system(size: 12.5)).foregroundStyle(Theme.text.opacity(0.88)).lineSpacing(2)
+            .font(.ui(size: 12.5)).foregroundStyle(Theme.text.opacity(0.88)).lineSpacing(2)
             if vignette {
                 TourVignette(step: step).padding(10).frame(maxWidth: .infinity, alignment: .leading)
                     .background(Theme.bg, in: RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous))
@@ -218,7 +218,7 @@ struct TourCard: View {
                 }
             }.frame(maxWidth: .infinity)
             HStack(spacing: 8) {
-                Button { tour.finish() } label: { Text(L.t("tour.skip")).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.text2).padding(.vertical, 6) }
+                Button { tour.finish() } label: { Text(L.t("tour.skip")).font(.ui(size: 12, weight: .medium)).foregroundStyle(Theme.text2).padding(.vertical, 6) }
                     .buttonStyle(.plain).opacity(last ? 0 : 1).disabled(last)
                 Spacer(minLength: 8)
                 Button { tour.prev() } label: { Text(L.t("tour.prev")) }.buttonStyle(FlatButton(height: 32)).opacity(first ? 0 : 1).disabled(first)
@@ -250,7 +250,7 @@ struct TourVignette: View {
     }
     private func skeleton(_ w: CGFloat? = nil) -> some View { Capsule().fill(Theme.text2.opacity(0.28)).frame(width: w, height: 6).frame(maxWidth: w == nil ? .infinity : nil, alignment: .leading) }
     private func pill(_ text: String, key: String) -> some View {
-        HStack(spacing: 8) { Text(text); Key(key) }.font(.system(size: 12.5, weight: .medium)).padding(.horizontal, 12).frame(height: 30)
+        HStack(spacing: 8) { Text(text); Key(key) }.font(.ui(size: 12.5, weight: .medium)).padding(.horizontal, 12).frame(height: 30)
             .background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
     }
     private var cut: some View {
@@ -267,22 +267,22 @@ struct TourVignette: View {
     private var blanks: some View {
         HStack(spacing: 8) {
             Chip(text: L.t("sil.trim"), on: true)
-            Text("≈ 4 s").font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2)
+            Text("≈ 4 s").font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2)
             Spacer(minLength: 0)
         }
     }
     private func person(_ initial: String, _ name: String, checked: Bool) -> some View {
         HStack(spacing: 10) {
-            Text(initial).font(.system(size: 13, weight: .bold)).frame(width: 30, height: 30).background(Theme.ctl, in: Circle())
-            VStack(alignment: .leading, spacing: 4) { Text(name).font(.system(size: 12.5, weight: .semibold)); skeleton(90) }
+            Text(initial).font(.ui(size: 13, weight: .bold)).frame(width: 30, height: 30).background(Theme.ctl, in: Circle())
+            VStack(alignment: .leading, spacing: 4) { Text(name).font(.ui(size: 12.5, weight: .semibold)); skeleton(90) }
             Spacer(minLength: 0)
-            Image(systemName: checked ? "checkmark.square.fill" : "square").font(.system(size: 15)).foregroundStyle(checked ? Theme.accent : Theme.text2)
+            Image(systemName: checked ? "checkmark.square.fill" : "square").font(.ui(size: 15)).foregroundStyle(checked ? Theme.accent : Theme.text2)
         }
     }
     private var people: some View { VStack(spacing: 8) { person("D", "Dustin", checked: true); person("S", "Steve", checked: true) } }
     private func line(_ name: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 5) { Circle().fill(color).frame(width: 12, height: 12); Text(name).font(.system(size: 11.5, weight: .bold)) }
+            HStack(spacing: 5) { Circle().fill(color).frame(width: 12, height: 12); Text(name).font(.ui(size: 11.5, weight: .bold)) }
             skeleton()
         }
     }
@@ -292,13 +292,13 @@ struct TourVignette: View {
     private var split: some View {
         VStack(alignment: .leading, spacing: 8) {
             line("Dustin", Theme.seg)
-            HStack(spacing: 6) { Image(systemName: "scissors").font(.system(size: 11, weight: .semibold)); Text(L.t("dlg.split")).font(.system(size: 12, weight: .semibold)); Spacer(minLength: 0) }
+            HStack(spacing: 6) { Image(systemName: "scissors").font(.ui(size: 11, weight: .semibold)); Text(L.t("dlg.split")).font(.ui(size: 12, weight: .semibold)); Spacer(minLength: 0) }
                 .foregroundStyle(Theme.accent).padding(.horizontal, 8).frame(height: 28).background(Theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
         }
     }
     private var export: some View {
         HStack(spacing: 8) {
-            Text(L.n("exp.bar", 3)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.onSand).frame(maxWidth: .infinity).frame(height: 36)
+            Text(L.n("exp.bar", 3)).font(.ui(size: 13, weight: .semibold)).foregroundStyle(Theme.onSand).frame(maxWidth: .infinity).frame(height: 36)
                 .background(Theme.sand, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
             SlidersGlyph().stroke(Theme.warn, style: StrokeStyle(lineWidth: 1.6, lineCap: .round)).frame(width: 15, height: 15).frame(width: 36, height: 36)
                 .background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
@@ -311,16 +311,16 @@ struct TourMockSettings: View {
     @State private var on = true
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(L.t("settings.title")).font(.system(size: 16, weight: .bold))
+            Text(L.t("settings.title")).font(.ui(size: 16, weight: .bold))
             VStack(alignment: .leading, spacing: 10) {
                 HStack { SectionTitle(L.t("refs.title")); Spacer(minLength: 8); Tag(text: L.t("refs.count", 2, 5)) }
                 HStack(spacing: 10) {
-                    Text(L.t("refs.auto")).font(.system(size: 12.5, weight: .semibold)).lineLimit(2)
+                    Text(L.t("refs.auto")).font(.ui(size: 12.5, weight: .semibold)).lineLimit(2)
                     Spacer(minLength: 8)
                     FlatSwitch(isOn: $on)
                 }
-                Text(L.t("refs.hint")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
-                Text(L.t("refs.purge")).font(.system(size: 12.5, weight: .medium)).padding(.horizontal, 12).frame(height: 26)
+                Text(L.t("refs.hint")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                Text(L.t("refs.purge")).font(.ui(size: 12.5, weight: .medium)).padding(.horizontal, 12).frame(height: 26)
                     .background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
             }
             .padding(12).background(Theme.bg, in: RoundedRectangle(cornerRadius: Theme.rCard, style: .continuous))

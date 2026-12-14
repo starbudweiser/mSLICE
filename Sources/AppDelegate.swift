@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ n: Notification) {
         if let v = arg("--trim-demo").flatMap(Double.init) { Doc.demoProgress = v }          // capture : recherche des blancs figée à v (barre de progression)
         AppDelegate.shared = self
+        Look.shared.start()
         (Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .dark).apply()
     }
 
@@ -47,7 +48,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let t = arg("--theme"), let a = Appearance(rawValue: t) { a.apply() }
         buildMenu()
         AgentServer.shared.start()                      // prise locale pour les agents (inactive tant que « Autoriser un agent » n'est pas coché)
-        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in MainActor.assumeIsolated { model.handleKey(e) ? nil : e } }
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in MainActor.assumeIsolated {
+            if let s = InterfaceZoom.shortcut(e) { Look.shared.step(s); return nil }
+            return model.handleKey(e) ? nil : e
+        } }
         UpdateEngine.shared.configure(repo: "mSLICE", lang: { L.lang == .fr ? "fr" : L.lang == .es ? "es" : L.lang == .it ? "it" : "en" }, brandName: "mSLICE")
         UpdateEngine.shared.autoInstall = { UserDefaults.standard.object(forKey: "autoUpdate") == nil || UserDefaults.standard.bool(forKey: "autoUpdate") }
         if !AppModel.isDev, !silent { UpdateEngine.shared.start() }
@@ -70,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let ud = UserDefaults.standard, had = ud.object(forKey: "agent.enabled")
             if args.contains("--agent-page") { ud.set(true, forKey: "agent.enabled") }
             let host = NSHostingView(rootView: SettingsView(model: model))
-            host.frame = NSRect(x: 0, y: 0, width: 560, height: 560)
+            host.frame = NSRect(origin: .zero, size: SettingsView.size)
             let win = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false); win.contentView = host
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 host.layoutSubtreeIfNeeded()
@@ -137,12 +141,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func openMainWindow(show: Bool) {
         if window == nil {
             let size = WindowMemory.fitted(WindowMemory.load(), in: NSScreen.main?.visibleFrame ?? NSRect(origin: .zero, size: WindowMemory.defaultSize))
-            let w = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+            let w = ZoomableWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+            WindowChrome.scale = CGFloat(Look.shared.shown)
             w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden
-            w.minSize = WindowMemory.minSize
+            w.minSize = NSSize(width: WindowMemory.minSize.width * WindowChrome.scale, height: WindowMemory.minSize.height * WindowChrome.scale)
             w.backgroundColor = Theme.bgNS
             w.isReleasedWhenClosed = false
-            w.contentView = NSHostingView(rootView: MainView(model: AppModel.shared).ignoresSafeArea())
+            w.contentView = NSHostingView(rootView: ZoomedRoot().ignoresSafeArea())
             w.setFrame(NSRect(origin: .zero, size: size), display: false)      // taille mémorisée…
             centerHigh(w)                                                      // …position toujours centrée
             window = w; AppModel.shared.mainWindow = w
@@ -163,9 +168,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func layoutTrafficLights() {
         guard let w = window, let close = w.standardWindowButton(.closeButton), let mini = w.standardWindowButton(.miniaturizeButton), let zoom = w.standardWindowButton(.zoomButton),
               let container = close.superview?.superview, !w.styleMask.contains(.fullScreen) else { return }
-        let h = Theme.barHeight
+        let h = Theme.barHeight * WindowChrome.scale
         var f = container.frame; f.size.height = h; f.origin.y = w.frame.height - h; container.frame = f
-        for (i, b) in [close, mini, zoom].enumerated() { var bf = b.frame; bf.origin.x = 16 + CGFloat(i) * 20; bf.origin.y = (h - bf.height) / 2; b.frame = bf }
+        for (i, b) in [close, mini, zoom].enumerated() { var bf = b.frame; bf.origin.x = 16 * WindowChrome.scale + CGFloat(i) * 20; bf.origin.y = (h - bf.height) / 2; b.frame = bf }
     }
 
     func centerHigh(_ w: NSWindow) {
@@ -182,7 +187,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store = w; NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
     }
 
-    @objc func openSettings() { panel(NSSize(width: 560, height: 560), NSHostingView(rootView: SettingsView(model: AppModel.shared)), store: &settingsWindow) }
+    @objc func openSettings() {
+        let z = CGFloat(Look.shared.shown)
+        panel(NSSize(width: SettingsView.size.width * z, height: SettingsView.size.height * z), NSHostingView(rootView: Scaled(size: SettingsView.size) { SettingsView(model: AppModel.shared) }.ignoresSafeArea()), store: &settingsWindow)
+    }
+
+    /// La taille de l'interface a changé : la fenêtre principale suit, les réglages ouverts sont refaits à la bonne taille.
+    func applyZoom() {
+        let z = CGFloat(Look.shared.shown)
+        if let w = window { InterfaceZoom.resize(w, to: z, base: WindowMemory.minSize) }
+        WindowChrome.scale = z
+        if settingsWindow?.isVisible == true { let origin = settingsWindow?.frame.origin; openSettings(); if let origin { settingsWindow?.setFrameOrigin(origin) } }
+    }
+    @objc func zoomInCmd() { Look.shared.step(1) }
+    @objc func zoomOutCmd() { Look.shared.step(-1) }
+    @objc func zoomResetCmd() { Look.shared.step(0) }
 
     func openBatch(_ urls: [URL]) {
         let m = BatchModel(urls: urls)
@@ -229,6 +248,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         edit.addItem(.separator())
         edit.addItem(item(L.t("menu.shortcuts"), #selector(shortcutsCmd), "/"))
         let editItem = NSMenuItem(); editItem.submenu = edit; main.addItem(editItem)
+
+        let view = NSMenu(title: L.t("menu.view"))
+        InterfaceZoom.addMenuItems(to: view, titles: (L.t("menu.zoomIn"), L.t("menu.zoomOut"), L.t("menu.zoomReset")), target: self, actions: (#selector(zoomInCmd), #selector(zoomOutCmd), #selector(zoomResetCmd)))
+        let viewItem = NSMenuItem(); viewItem.submenu = view; main.addItem(viewItem)
 
         let win = NSMenu(title: L.t("menu.window"))
         win.addItem(NSMenuItem(title: L.t("menu.minimize"), action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m"))

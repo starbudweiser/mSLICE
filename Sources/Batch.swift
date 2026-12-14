@@ -56,8 +56,8 @@ struct BatchView: View {
     var close: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            (Text("m").foregroundColor(Theme.brand) + Text("SLICE — ") + Text(L.t("batch.title"))).font(.system(size: 15, weight: .bold))
-            Text(model.urls.map(\.lastPathComponent).joined(separator: " · ")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(3).truncationMode(.middle).help(model.urls.map(\.lastPathComponent).joined(separator: "\n"))
+            (Text("m").foregroundColor(Theme.brand) + Text("SLICE — ") + Text(L.t("batch.title"))).font(.ui(size: 15, weight: .bold))
+            Text(model.urls.map(\.lastPathComponent).joined(separator: " · ")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(3).truncationMode(.middle).help(model.urls.map(\.lastPathComponent).joined(separator: "\n"))
             if model.running || model.finished { progress } else { form }
         }
         .padding(18).frame(width: 460).background(Theme.bg)
@@ -69,7 +69,7 @@ struct BatchView: View {
             field(L.t("batch.end"), $model.endSec).disabled(model.detect).opacity(model.detect ? 0.45 : 1)
             toggle(L.t("batch.silence"), $model.detect)
             toggle(L.t("batch.passthrough"), $model.passthrough)
-            Text(L.t("batch.result", resultName)).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+            Text(L.t("batch.result", resultName)).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Spacer()
                 Button(L.t("common.cancel"), action: close).buttonStyle(FlatButton())
@@ -80,10 +80,10 @@ struct BatchView: View {
 
     private var progress: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if model.running { Text(L.t("batch.running", model.current)).font(.system(size: 12.5)).lineLimit(1).truncationMode(.middle) }
-            else { Text(L.n("batch.done", model.results.count)).font(.system(size: 14, weight: .bold)).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
+            if model.running { Text(L.t("batch.running", model.current)).font(.ui(size: 12.5)).lineLimit(1).truncationMode(.middle) }
+            else { Text(L.n("batch.done", model.results.count)).font(.ui(size: 14, weight: .bold)).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
             ProgressBar(value: model.overall)
-            ForEach(model.notes, id: \.self) { Text($0).font(.system(size: 11.5)).foregroundStyle(Theme.warn).fixedSize(horizontal: false, vertical: true) }
+            ForEach(model.notes, id: \.self) { Text($0).font(.ui(size: 11.5)).foregroundStyle(Theme.warn).fixedSize(horizontal: false, vertical: true) }
             HStack { Spacer(); Button(L.t("common.close"), action: close).buttonStyle(FlatButton(kind: .primary)).disabled(model.running) }
         }
     }
@@ -91,12 +91,12 @@ struct BatchView: View {
     private var resultName: String { (model.urls.first?.deletingPathExtension().lastPathComponent ?? "") + "_elague." + (model.urls.first?.pathExtension ?? "mp4") }
 
     private func field(_ label: String, _ v: Binding<Double>) -> some View {
-        HStack { Text(label).font(.system(size: 12.5)); Spacer()
-            TextField("", value: v, format: .number).textFieldStyle(.plain).multilineTextAlignment(.trailing).frame(width: 60).font(.system(size: 12.5, weight: .semibold).monospacedDigit())
-            Text(L.t("batch.seconds")).font(.system(size: 12.5)).foregroundStyle(Theme.text2) }
+        HStack { Text(label).font(.ui(size: 12.5)); Spacer()
+            TextField("", value: v, format: .number).textFieldStyle(.plain).multilineTextAlignment(.trailing).frame(width: 60).font(.ui(size: 12.5, weight: .semibold).monospacedDigit())
+            Text(L.t("batch.seconds")).font(.ui(size: 12.5)).foregroundStyle(Theme.text2) }
             .padding(.horizontal, 10).frame(height: 32).background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
     }
     private func toggle(_ label: String, _ v: Binding<Bool>) -> some View {
-        HStack { Text(label).font(.system(size: 12.5)).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 8); FlatSwitch(isOn: v) }.frame(minHeight: 22)
+        HStack { Text(label).font(.ui(size: 12.5)).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 8); FlatSwitch(isOn: v) }.frame(minHeight: 22)
     }
 }

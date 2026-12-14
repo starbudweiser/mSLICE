@@ -14,6 +14,7 @@ DEST="${MSLICE_INSTALL_DIR:-$HOME/Applications/Applications Personnelles}"
 # fichiers communs : Socle et mise à jour automatique, recopiés à chaque build
 [ -f "$TOOLS/DESIGN/Socle/swift/Socle.swift" ] && cp "$TOOLS/DESIGN/Socle/swift/Socle.swift" Sources/Socle.swift
 for f in Updater.swift UpdaterView.swift; do [ -f "/Volumes/OWC 6To/TAF/DEV/_TOOLS/shared/$f" ] && cp "/Volumes/OWC 6To/TAF/DEV/_TOOLS/shared/$f" Sources/$f; done
+[ -f "$TOOLS/DESIGN/Socle/swift/InterfaceZoom.swift" ] && cp "$TOOLS/DESIGN/Socle/swift/InterfaceZoom.swift" Sources/InterfaceZoom.swift
 ./ffmpeg/build_ffmpeg.sh
 FF="$HOME/Library/Caches/mSLICE-ffmpeg/out/bin"
 
@@ -42,6 +43,7 @@ sed -e "s/__ID__/$ID/g" -e "s/__NAME__/$NAME/g" -e "s/__VERSION__/$VERSION/g" -e
 sed -e "s/__ID__/$ID/g" -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD__/$BUILD/g" -e "s/__SCHEME__/$SCHEME/g" Resources/Finder-Info.plist > "$APP/Contents/PlugIns/FinderExt.appex/Contents/Info.plist"
 [ -f assets/mSLICE.icns ] && cp assets/mSLICE.icns "$APP/Contents/Resources/AppIcon.icns"
 for l in Resources/*.lproj; do cp -R "$l" "$APP/Contents/Resources/"; done
+cp -R Resources/fonts "$APP/Contents/Resources/"          # police très lisible (OFL)
 # licences des composants embarqués (ffmpeg LGPL, LAME, mpg123, Opus, libvpx) et de l'appli
 mkdir -p "$APP/Contents/Resources/Licenses"; cp licenses/* LICENSE THIRD_PARTY_LICENSES.md "$APP/Contents/Resources/Licenses/"
 # réseau DeepFilterNet3 (débruitage des voix) : modèle Core ML compilé dans les ressources

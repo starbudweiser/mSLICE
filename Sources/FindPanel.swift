@@ -36,7 +36,7 @@ struct FindPanel: View {
 private struct BigIcon: View {
     let symbol: String
     var body: some View {
-        Image(systemName: symbol).font(.system(size: 18, weight: .regular)).foregroundStyle(Theme.text2)
+        Image(systemName: symbol).font(.ui(size: 18, weight: .regular)).foregroundStyle(Theme.text2)
             .frame(width: 44, height: 44).background(Theme.ctl, in: Circle())
     }
 }
@@ -45,8 +45,8 @@ private struct Fact: View {
     let symbol: String, text: String
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.text2).frame(width: 16)
-            Text(text).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+            Image(systemName: symbol).font(.ui(size: 11.5, weight: .medium)).foregroundStyle(Theme.text2).frame(width: 16)
+            Text(text).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
     }
@@ -63,8 +63,8 @@ private struct BeforeCard: View {
         Card(padding: 16, spacing: 10) {
             VStack(spacing: 10) {
                 BigIcon(symbol: "magnifyingglass")
-                Text(L.t(audio ? "find.before.title.audio" : "find.before.title")).font(.system(size: 13, weight: .semibold))
-                Text(L.t(audio ? "find.before.body.audio" : "find.before.body")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text(L.t(audio ? "find.before.title.audio" : "find.before.title")).font(.ui(size: 13, weight: .semibold))
+                Text(L.t(audio ? "find.before.body.audio" : "find.before.body")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 5) {
                 Fact(symbol: "clock", text: L.t("find.before.time", duration(estimate), Fmt.time(doc.duration, decimals: false)))
@@ -81,11 +81,11 @@ private struct StepRow: View {
     let state: State, title: String, value: String
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: state == .done ? "checkmark" : (state == .running ? "circle.dotted" : "circle")).font(.system(size: 11.5, weight: .semibold))
+            Image(systemName: state == .done ? "checkmark" : (state == .running ? "circle.dotted" : "circle")).font(.ui(size: 11.5, weight: .semibold))
                 .foregroundStyle(state == .done ? Theme.ok : Theme.text2).frame(width: 16)
-            Text(title).font(.system(size: 12)).foregroundStyle(state == .waiting ? Theme.text2 : Theme.text).lineLimit(1)
+            Text(title).font(.ui(size: 12)).foregroundStyle(state == .waiting ? Theme.text2 : Theme.text).lineLimit(1)
             Spacer(minLength: 6)
-            Text(value).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1).fixedSize()
+            Text(value).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1).fixedSize()
         }
     }
 }
@@ -96,13 +96,13 @@ private struct RunningCard: View {
     var body: some View {
         let p = find.progress
         Card(padding: 16, spacing: 10) {
-            Text(L.t("find.running", Int((p.fraction * 100).rounded()))).font(.system(size: 13, weight: .semibold)).frame(maxWidth: .infinity)
+            Text(L.t("find.running", Int((p.fraction * 100).rounded()))).font(.ui(size: 13, weight: .semibold)).frame(maxWidth: .infinity)
             GeometryReader { g in ZStack(alignment: .leading) { RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.ctl); RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.accent).frame(width: g.size.width * min(max(p.fraction, 0), 1)) } }.frame(height: 6)
             VStack(spacing: 6) {
                 if p.hasAudio { StepRow(state: p.sounds >= 1 ? .done : .running, title: L.t("find.step.sounds"), value: p.sounds >= 1 ? L.t("find.dur.s", max(Int(p.soundsSeconds.rounded()), 1)) : "\(Int(p.sounds * 100)) %") }
                 if p.hasVideo { StepRow(state: p.images >= 1 ? .done : (p.images > 0 ? .running : .waiting), title: L.t("find.step.images"), value: p.images > 0 ? "\(Fmt.time(p.imagesTime, decimals: false)) / \(Fmt.time(doc.duration, decimals: false))" : L.t("find.step.wait")) }
             }
-            Text(note(p)).font(.system(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+            Text(note(p)).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
             Button { find.cancel() } label: { Text(L.t("common.cancel")).frame(minWidth: 116) }.buttonStyle(FlatButton()).frame(maxWidth: .infinity).padding(.top, 2)
         }
     }
@@ -119,8 +119,8 @@ private struct FailedCard: View {
         Card(padding: 16, spacing: 10) {
             VStack(spacing: 10) {
                 BigIcon(symbol: "exclamationmark.triangle")
-                Text(L.t("find.failed.title")).font(.system(size: 13, weight: .semibold))
-                Text(L.t("find.failed.body")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text(L.t("find.failed.title")).font(.ui(size: 13, weight: .semibold))
+                Text(L.t("find.failed.body")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity)
             Button { find.start() } label: { Text(L.t("find.retry")).frame(minWidth: 116) }.buttonStyle(FlatButton(kind: .primary)).frame(maxWidth: .infinity).padding(.top, 4)
         }
@@ -134,10 +134,10 @@ private struct FindRow: View {
     @State private var hover = false
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 12)).foregroundStyle(Theme.text2).frame(width: 16)
-            Text(name).font(.system(size: 12.5)).lineLimit(1).truncationMode(.tail)
+            Image(systemName: symbol).font(.ui(size: 12)).foregroundStyle(Theme.text2).frame(width: 16)
+            Text(name).font(.ui(size: 12.5)).lineLimit(1).truncationMode(.tail)
             Spacer(minLength: 6)
-            Text(value).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(hover ? Theme.text : Theme.text2).lineLimit(1).fixedSize().layoutPriority(1)
+            Text(value).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(hover ? Theme.text : Theme.text2).lineLimit(1).fixedSize().layoutPriority(1)
         }
         .padding(.horizontal, 8).frame(height: 28)
         .selectableSurface(selected: false)
@@ -200,9 +200,9 @@ private struct ResultsView: View {
     private func fold<C: View>(_ title: String, trailing: String? = nil, open: Binding<Bool>, @ViewBuilder _ content: () -> C) -> some View {
         VStack(spacing: 10) {
             Button { withAnimation(.easeOut(duration: 0.15)) { open.wrappedValue.toggle() } } label: {
-                HStack { Text(title).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1); Spacer(minLength: 6)
-                    if let trailing { Text(trailing).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1).fixedSize() }
-                    else { Image(systemName: open.wrappedValue ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.text2) } }
+                HStack { Text(title).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1); Spacer(minLength: 6)
+                    if let trailing { Text(trailing).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1).fixedSize() }
+                    else { Image(systemName: open.wrappedValue ? "chevron.down" : "chevron.right").font(.ui(size: 9, weight: .semibold)).foregroundStyle(Theme.text2) } }
                     .frame(height: 26).contentShape(Rectangle())
             }.buttonStyle(.plain)
             if open.wrappedValue { content() }
@@ -218,7 +218,7 @@ private struct ResultsView: View {
                 if let i = find.index {
                     Tag(text: i.hasVideo ? L.n("find.done.tag", i.shotCount, duration(i.seconds)) : duration(i.seconds), kind: .ok)
                 }
-                Button { find.start() } label: { Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 22, height: 22) }
+                Button { find.start() } label: { Image(systemName: "arrow.clockwise").font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 22, height: 22) }
                     .buttonStyle(.plain).help(L.t("find.reanalyze"))
             }
         }
@@ -227,7 +227,7 @@ private struct ResultsView: View {
     private func listCard(title: String, rows: [SummaryRow], all: Binding<Bool>, sound: Bool) -> some View {
         Card(spacing: 4) {
             SectionTitle(L.t(title)).padding(.bottom, 2)
-            if rows.isEmpty { Text(L.t("find.nothing")).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8) }
+            if rows.isEmpty { Text(L.t("find.nothing")).font(.ui(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8) }
             ForEach(all.wrappedValue ? rows : Array(rows.prefix(limit))) { r in
                 Button { find.add(r.term) } label: {
                     FindRow(symbol: r.term.symbol, name: r.term.name, value: sound ? L.t("find.row.count", r.count, Fmt.time(r.seconds, decimals: false)) : Fmt.time(r.seconds, decimals: false))
@@ -235,12 +235,12 @@ private struct ResultsView: View {
             }
             if rows.count > limit {
                 Button { all.wrappedValue.toggle() } label: {
-                    Text(all.wrappedValue ? L.t("find.less") : L.n("find.more", rows.count - limit)).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.text2)
+                    Text(all.wrappedValue ? L.t("find.less") : L.n("find.more", rows.count - limit)).font(.ui(size: 11.5, weight: .medium)).foregroundStyle(Theme.text2)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8).frame(height: 26).contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
             if !sound, let missing = missingKeyScenes, !rows.isEmpty {
-                Text(L.t("find.none.scenes", missing)).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8).padding(.top, 2)
+                Text(L.t("find.none.scenes", missing)).font(.ui(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8).padding(.top, 2)
             }
         }
     }
@@ -259,10 +259,10 @@ private struct AddedCard: View {
     var body: some View {
         Card(spacing: 10) {
             VStack(alignment: .center, spacing: 6) {
-                Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.ok).frame(width: 32, height: 32).background(Theme.ok.opacity(0.2), in: Circle())
+                Image(systemName: "checkmark").font(.ui(size: 14, weight: .bold)).foregroundStyle(Theme.ok).frame(width: 32, height: 32).background(Theme.ok.opacity(0.2), in: Circle())
                 VStack(alignment: .center, spacing: 2) {
-                    Text(L.n("find.added", info.count, Fmt.time(info.seconds, decimals: false))).font(.system(size: 13, weight: .semibold).monospacedDigit()).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                    Text(L.t("find.added.sub")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                    Text(L.n("find.added", info.count, Fmt.time(info.seconds, decimals: false))).font(.ui(size: 13, weight: .semibold).monospacedDigit()).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    Text(L.t("find.added.sub")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .multilineTextAlignment(.center).frame(maxWidth: .infinity)
@@ -288,13 +288,13 @@ private struct Avatar: View {
             VStack(spacing: 4) {
                 ZStack {
                     Circle().fill(Theme.ctl)
-                    if let image { Image(nsImage: image).resizable().scaledToFill() } else { Image(systemName: "person.fill").font(.system(size: 20)).foregroundStyle(Theme.text2) }
+                    if let image { Image(nsImage: image).resizable().scaledToFill() } else { Image(systemName: "person.fill").font(.ui(size: 20)).foregroundStyle(Theme.text2) }
                 }
                 .frame(width: 54, height: 54).clipShape(Circle())
                 .overlay(Circle().stroke(Theme.line, lineWidth: 1))
-                Text(row.title).font(.system(size: 11.5, weight: row.name == nil ? .medium : .semibold)).foregroundStyle(row.name == nil ? Theme.text2 : Theme.text)
+                Text(row.title).font(.ui(size: 11.5, weight: row.name == nil ? .medium : .semibold)).foregroundStyle(row.name == nil ? Theme.text2 : Theme.text)
                     .lineLimit(1).minimumScaleFactor(0.8).truncationMode(.tail).frame(maxWidth: .infinity)
-                Text(L.t("find.chars.stat", row.appearances, Fmt.time(row.seconds, decimals: false))).font(.system(size: 10.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1)
+                Text(L.t("find.chars.stat", row.appearances, Fmt.time(row.seconds, decimals: false))).font(.ui(size: 10.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1)
             }
             .frame(maxWidth: .infinity).padding(.vertical, 6).padding(.horizontal, 2)
             .selectableSurface(selected: selected)
@@ -318,7 +318,7 @@ private struct Avatar: View {
         }
         .popover(isPresented: $editing, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.t("find.chars.name.title")).font(.system(size: 12, weight: .semibold))
+                Text(L.t("find.chars.name.title")).font(.ui(size: 12, weight: .semibold))
                 TextField(L.t("find.chars.name.ph"), text: $draft).textFieldStyle(.roundedBorder).frame(width: 190).onSubmit(save)
                 HStack(spacing: 6) {
                     Spacer(minLength: 0)
@@ -348,7 +348,7 @@ private struct CharactersCard: View {
                 Spacer(minLength: 4)
                 if find.faces == nil { Tag(text: L.t("find.chars.tag")) }
                 else if !find.recognizing, find.modelReady {
-                    Button { find.recognize() } label: { Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 22, height: 22) }
+                    Button { find.recognize() } label: { Image(systemName: "arrow.clockwise").font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 22, height: 22) }
                         .buttonStyle(.plain).help(L.t("find.chars.recognize.again"))
                 }
             }
@@ -370,15 +370,15 @@ private struct CharactersCard: View {
             switch modelState {
             case .installed:
                 note(L.t("find.chars.ready"))
-                if find.recognizeFailed { Text(L.t("find.chars.rfailed")).font(.system(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true) }
+                if find.recognizeFailed { Text(L.t("find.chars.rfailed")).font(.ui(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true) }
                 Button { find.recognize() } label: { Text(L.t("find.chars.recognize")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(kind: .primary, height: 28))
                 installedRow
             case .downloading(let p):
                 note(L.t("find.chars.body", spec.sizeMB))
-                HStack { Text(L.t("find.chars.downloading", Int(p * 100))).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2); Spacer(); Button(L.t("common.cancel")) { store.cancel(spec) }.buttonStyle(FlatButton(height: 26)) }
+                HStack { Text(L.t("find.chars.downloading", Int(p * 100))).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2); Spacer(); Button(L.t("common.cancel")) { store.cancel(spec) }.buttonStyle(FlatButton(height: 26)) }
             case .failed(let e):
                 note(L.t("find.chars.body", spec.sizeMB))
-                Text(L.t("find.chars.failed", e)).font(.system(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true)
+                Text(L.t("find.chars.failed", e)).font(.ui(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true)
                 Button { store.install(spec) } label: { Text(L.t("find.retry")) }.buttonStyle(FlatButton(height: 26))
             case .notInstalled:
                 note(L.t("find.chars.body", spec.sizeMB))
@@ -387,7 +387,7 @@ private struct CharactersCard: View {
         }
     }
 
-    private func note(_ s: String) -> some View { Text(s).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
+    private func note(_ s: String) -> some View { Text(s).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
 
     private var installedRow: some View {
         HStack { Tag(text: L.t("find.chars.installed"), kind: .ok, symbol: "checkmark"); Spacer(); Button(L.t("find.chars.remove")) { store.remove(spec) }.buttonStyle(FlatButton(height: 26)) }
@@ -396,7 +396,7 @@ private struct CharactersCard: View {
     private var running: some View {
         let p = find.recognizeProgress
         return VStack(spacing: 8) {
-            Text(L.t("find.chars.running", Int((p.fraction * 100).rounded()))).font(.system(size: 12.5, weight: .semibold)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(L.t("find.chars.running", Int((p.fraction * 100).rounded()))).font(.ui(size: 12.5, weight: .semibold)).frame(maxWidth: .infinity, alignment: .leading)
             GeometryReader { g in ZStack(alignment: .leading) { RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.ctl); RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.accent).frame(width: g.size.width * min(max(p.fraction, 0), 1)) } }.frame(height: 6)
             note(p.paused ? L.t("find.paused") : (find.recognizeRemaining.map { L.t("find.eta", duration($0)) } ?? L.t("find.working")))
             Button { find.cancelRecognize() } label: { Text(L.t("common.cancel")).frame(minWidth: 116) }.buttonStyle(FlatButton()).frame(maxWidth: .infinity)
@@ -420,7 +420,7 @@ private struct VoicesCard: View {
                 Spacer(minLength: 4)
                 if find.voices == nil { Tag(text: L.t("find.chars.tag")) }
                 else if !find.recognizingVoices, find.voiceModelReady {
-                    Button { find.recognizeVoices() } label: { Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 22, height: 22) }
+                    Button { find.recognizeVoices() } label: { Image(systemName: "arrow.clockwise").font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 22, height: 22) }
                         .buttonStyle(.plain).help(L.t("find.chars.recognize.again"))
                 }
             }
@@ -439,15 +439,15 @@ private struct VoicesCard: View {
             switch modelState {
             case .installed:
                 note(L.t("find.voices.ready"))
-                if find.voicesFailed { Text(L.t("find.voices.rfailed")).font(.system(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true) }
+                if find.voicesFailed { Text(L.t("find.voices.rfailed")).font(.ui(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true) }
                 Button { find.recognizeVoices() } label: { Text(L.t("find.voices.recognize")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(kind: .primary, height: 28))
                 installedRow
             case .downloading(let p):
                 note(L.t("find.voices.body", spec.sizeMB))
-                HStack { Text(L.t("find.chars.downloading", Int(p * 100))).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2); Spacer(); Button(L.t("common.cancel")) { store.cancel(spec) }.buttonStyle(FlatButton(height: 26)) }
+                HStack { Text(L.t("find.chars.downloading", Int(p * 100))).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2); Spacer(); Button(L.t("common.cancel")) { store.cancel(spec) }.buttonStyle(FlatButton(height: 26)) }
             case .failed(let e):
                 note(L.t("find.voices.body", spec.sizeMB))
-                Text(L.t("find.chars.failed", e)).font(.system(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true)
+                Text(L.t("find.chars.failed", e)).font(.ui(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true)
                 Button { store.install(spec) } label: { Text(L.t("find.retry")) }.buttonStyle(FlatButton(height: 26))
             case .notInstalled:
                 note(L.t("find.voices.body", spec.sizeMB))
@@ -456,14 +456,14 @@ private struct VoicesCard: View {
         }
     }
 
-    private func note(_ s: String) -> some View { Text(s).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
+    private func note(_ s: String) -> some View { Text(s).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
     private var installedRow: some View {
         HStack { Tag(text: L.t("find.chars.installed"), kind: .ok, symbol: "checkmark"); Spacer(); Button(L.t("find.chars.remove")) { store.remove(spec) }.buttonStyle(FlatButton(height: 26)) }
     }
     private var running: some View {
         let p = find.voicesProgress
         return VStack(spacing: 8) {
-            Text(L.t("find.voices.running", Int((p.fraction * 100).rounded()))).font(.system(size: 12.5, weight: .semibold)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(L.t("find.voices.running", Int((p.fraction * 100).rounded()))).font(.ui(size: 12.5, weight: .semibold)).frame(maxWidth: .infinity, alignment: .leading)
             GeometryReader { g in ZStack(alignment: .leading) { RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.ctl); RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.accent).frame(width: g.size.width * min(max(p.fraction, 0), 1)) } }.frame(height: 6)
             note(p.paused ? L.t("find.paused") : (find.voicesRemaining.map { L.t("find.eta", duration($0)) } ?? L.t("find.working")))
             Button { find.cancelRecognizeVoices() } label: { Text(L.t("common.cancel")).frame(minWidth: 116) }.buttonStyle(FlatButton()).frame(maxWidth: .infinity)
@@ -482,15 +482,15 @@ private struct VoiceLine: View {
     var body: some View {
         Button { find.add(FindTerm(kind: .voice, key: String(row.id), label: row.name)) } label: {
             HStack(spacing: 8) {
-                Image(systemName: "waveform").font(.system(size: 12)).foregroundStyle(Theme.text2).frame(width: 16)
+                Image(systemName: "waveform").font(.ui(size: 12)).foregroundStyle(Theme.text2).frame(width: 16)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(row.title).font(.system(size: 12.5, weight: row.name == nil ? .medium : .semibold)).foregroundStyle(row.name == nil ? Theme.text2 : Theme.text).lineLimit(1).truncationMode(.tail)
+                    Text(row.title).font(.ui(size: 12.5, weight: row.name == nil ? .medium : .semibold)).foregroundStyle(row.name == nil ? Theme.text2 : Theme.text).lineLimit(1).truncationMode(.tail)
                     if let p = row.person, let c = find.characters.first(where: { $0.id == p }) {
-                        Text(c.title).font(.system(size: 10.5)).foregroundStyle(Theme.text2).lineLimit(1)
+                        Text(c.title).font(.ui(size: 10.5)).foregroundStyle(Theme.text2).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 6)
-                Text(L.t("find.voices.stat", row.turns, Fmt.time(row.seconds, decimals: false))).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(hover ? Theme.text : Theme.text2).lineLimit(1).fixedSize().layoutPriority(1)
+                Text(L.t("find.voices.stat", row.turns, Fmt.time(row.seconds, decimals: false))).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(hover ? Theme.text : Theme.text2).lineLimit(1).fixedSize().layoutPriority(1)
             }
             .padding(.horizontal, 8).frame(height: 32)
             .selectableSurface(selected: false)
@@ -517,7 +517,7 @@ private struct VoiceLine: View {
         }
         .popover(isPresented: $editing, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.t("find.voices.name.title")).font(.system(size: 12, weight: .semibold))
+                Text(L.t("find.voices.name.title")).font(.ui(size: 12, weight: .semibold))
                 TextField(L.t("find.chars.name.ph"), text: $draft).textFieldStyle(.roundedBorder).frame(width: 190).onSubmit(save)
                 HStack(spacing: 6) {
                     Spacer(minLength: 0)
@@ -546,7 +546,7 @@ private struct SuggestionRow: View {
         let parts = L.t("find.sug.text2", "\u{1}").components(separatedBy: "\u{1}")
         InfoBox {
             HStack(spacing: -8) { face(imageA); face(imageB) }
-            (Text(parts.first ?? "") + Text(name).fontWeight(.bold) + Text(parts.count > 1 ? parts[1] : "")).font(.system(size: 11.5)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+            (Text(parts.first ?? "") + Text(name).fontWeight(.bold) + Text(parts.count > 1 ? parts[1] : "")).font(.ui(size: 11.5)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button { find.accept(s) } label: { Text(L.t("find.sug.yes")) }.buttonStyle(FlatButton(height: 24))
         }
@@ -556,7 +556,7 @@ private struct SuggestionRow: View {
     }
 
     private func face(_ i: NSImage?) -> some View {
-        ZStack { Circle().fill(Theme.ctl); if let i { Image(nsImage: i).resizable().scaledToFill() } else { Image(systemName: "person.fill").font(.system(size: 11)).foregroundStyle(Theme.text2) } }
+        ZStack { Circle().fill(Theme.ctl); if let i { Image(nsImage: i).resizable().scaledToFill() } else { Image(systemName: "person.fill").font(.ui(size: 11)).foregroundStyle(Theme.text2) } }
             .frame(width: 26, height: 26).clipShape(Circle()).overlay(Circle().stroke(Theme.card, lineWidth: 2))
     }
 }
@@ -579,22 +579,22 @@ private struct ProtagonistLine: View {
             HStack(spacing: 10) {
                 ZStack {
                     Circle().fill(Theme.ctl)
-                    if let image { Image(nsImage: image).resizable().scaledToFill() } else if p.person == nil { WaveGlyph().stroke(Theme.text2, style: StrokeStyle(lineWidth: 1.6, lineCap: .round)).frame(width: 16, height: 16) } else { Image(systemName: "person.fill").font(.system(size: 14)).foregroundStyle(Theme.text2) }
+                    if let image { Image(nsImage: image).resizable().scaledToFill() } else if p.person == nil { WaveGlyph().stroke(Theme.text2, style: StrokeStyle(lineWidth: 1.6, lineCap: .round)).frame(width: 16, height: 16) } else { Image(systemName: "person.fill").font(.ui(size: 14)).foregroundStyle(Theme.text2) }
                 }.frame(width: 34, height: 34).clipShape(Circle())
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title ?? p.title).font(.system(size: 12.5, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1).truncationMode(.tail)
+                    Text(title ?? p.title).font(.ui(size: 12.5, weight: .bold)).foregroundStyle(Theme.text).lineLimit(1).truncationMode(.tail)
                     HStack(spacing: 5) {
                         if p.voice != nil && p.person != nil {
                             HStack(alignment: .bottom, spacing: 2) { ForEach([5.0, 10.0, 7.0], id: \.self) { h in RoundedRectangle(cornerRadius: 1).fill(Theme.brand).frame(width: 2, height: h) } }.frame(height: 10)
                         }
-                        Text(stat).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.tail)
+                        Text(stat).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.tail)
                     }
                 }
                 Spacer(minLength: 4)
                 ZStack {
                     RoundedRectangle(cornerRadius: 4, style: .continuous).fill(on ? Theme.accent : .clear)
                     if !on { RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Theme.text2, lineWidth: 1.5) }
-                    if on { Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(Theme.onAccent) }
+                    if on { Image(systemName: "checkmark").font(.ui(size: 9, weight: .heavy)).foregroundStyle(Theme.onAccent) }
                 }.frame(width: 16, height: 16)
             }
             .padding(.horizontal, 8).padding(.vertical, 6)
@@ -638,7 +638,7 @@ private struct ProtagonistLine: View {
         }
         .popover(isPresented: $editing, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.t("find.chars.name.title")).font(.system(size: 12, weight: .semibold))
+                Text(L.t("find.chars.name.title")).font(.ui(size: 12, weight: .semibold))
                 TextField(L.t("find.chars.name.ph"), text: $draft).textFieldStyle(.roundedBorder).frame(width: 190).onSubmit(save)
                 HStack(spacing: 6) {
                     Spacer(minLength: 0)
@@ -673,7 +673,7 @@ private struct ProtagonistsCard: View {
             HStack(spacing: 8) {
                 SectionTitle("\(L.t("people.title")) · \(find.protagonists.count)").lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 4)
-                if !find.protoSel.isEmpty { Button { find.clearProtos() } label: { Text(L.t("people.clear")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1) }.buttonStyle(.plain).fixedSize() }
+                if !find.protoSel.isEmpty { Button { find.clearProtos() } label: { Text(L.t("people.clear")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1) }.buttonStyle(.plain).fixedSize() }
             }
             VStack(spacing: 2) {
                 ForEach(find.protagonists.prefix(24)) { p in
@@ -681,7 +681,7 @@ private struct ProtagonistsCard: View {
                         ? (unnamed.count == 1 ? L.t("find.voices.nofacetitle") : L.t("find.voices.nofacetitle") + " \((unnamed.firstIndex(of: p) ?? 0) + 1)") : nil)
                 }
             }
-            if find.protoSel.isEmpty { Text(L.t("people.hint")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.top, 2) }
+            if find.protoSel.isEmpty { Text(L.t("people.hint")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.top, 2) }
             ForEach(find.suggestions) { SuggestionRow(s: $0, find: find) }
         }
     }
@@ -695,7 +695,7 @@ private struct ModeCard: View {
         Card {
             SectionTitle(L.t("people.keep"))
             Segmented(options: find.availableModes.map { ($0, L.t("people.mode." + $0.rawValue)) }, selection: $find.protoMode)
-            Text(find.protoSel.isEmpty ? L.t("people.pick") : L.n("people.total", find.protoUnion.count, Fmt.time(total, decimals: false))).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2)
+            Text(find.protoSel.isEmpty ? L.t("people.pick") : L.n("people.total", find.protoUnion.count, Fmt.time(total, decimals: false))).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2)
         }
     }
 }
@@ -705,8 +705,8 @@ private struct WholeShotsRow: View {
     @ObservedObject var find: FindModel
     var body: some View {
         Card(spacing: 4) {
-            HStack(spacing: 8) { Text(L.t("find.proto.whole")).font(.system(size: 12)); Spacer(minLength: 6); FlatSwitch(isOn: $find.protoWhole) }
-            Text(L.t("people.whole.help")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) { Text(L.t("find.proto.whole")).font(.ui(size: 12)); Spacer(minLength: 6); FlatSwitch(isOn: $find.protoWhole) }
+            Text(L.t("people.whole.help")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -728,9 +728,9 @@ private struct PeopleBar: View {
             Rectangle().fill(Theme.line).frame(height: 0.5)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 (Text(L.n("people.sum", nPieces)).fontWeight(.semibold).foregroundColor(Theme.text) + Text(names.isEmpty ? "" : " · " + names.joined(separator: ", ")).foregroundColor(Theme.text2))
-                    .font(.system(size: 11.5)).lineLimit(1).truncationMode(.tail)
+                    .font(.ui(size: 11.5)).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 6)
-                Text(Fmt.time(total, decimals: false)).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1).fixedSize()
+                Text(Fmt.time(total, decimals: false)).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1).fixedSize()
             }
             if find.doc.info.audio != nil { SilenceRow(model: model, find: find, doc: find.doc, union: union) }
             HStack(spacing: 8) {
@@ -764,9 +764,9 @@ private struct SilenceRow: View {
                 Button { model.opts.trimSilence.toggle(); if model.opts.trimSilence { Task { await doc.ensureSilences() } } } label: { Chip(text: L.t("sil.trim"), on: on) }.buttonStyle(.plain)
                 if on {
                     if let gain { Text(L.t("sil.gain", Fmt.time(max(gain, 0), decimals: true)))
-                        .font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.tail) }
+                        .font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.tail) }
                 } else {
-                    Text(L.t("sil.hint")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.tail)
+                    Text(L.t("sil.hint")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.tail)
                 }
                 Spacer(minLength: 0)
             }
@@ -787,9 +787,9 @@ private struct Pill: View {
     var body: some View {
         HStack(spacing: 6) {
             if term.kind == .person || term.kind == .alone || term.kind == .speaks, let face { Image(nsImage: face).resizable().scaledToFill().frame(width: 18, height: 18).clipShape(Circle()).padding(.leading, -3) }
-            else { Image(systemName: term.symbol).font(.system(size: 10.5, weight: .medium)).foregroundStyle(Theme.text2) }
-            Text(term.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-            Button(action: remove) { Image(systemName: "xmark").font(.system(size: 8, weight: .bold)).foregroundStyle(Theme.text2).frame(width: 16, height: 16) }.buttonStyle(.plain)
+            else { Image(systemName: term.symbol).font(.ui(size: 10.5, weight: .medium)).foregroundStyle(Theme.text2) }
+            Text(term.name).font(.ui(size: 12, weight: .semibold)).lineLimit(1)
+            Button(action: remove) { Image(systemName: "xmark").font(.ui(size: 8, weight: .bold)).foregroundStyle(Theme.text2).frame(width: 16, height: 16) }.buttonStyle(.plain)
         }
         .padding(.leading, 9).padding(.trailing, 3).frame(height: 26).background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
         .task(id: term.key) { if term.kind == .person || term.kind == .alone || term.kind == .speaks, let id = Int32(term.key) { face = await find?.avatar(id) } }
@@ -814,13 +814,13 @@ private struct SelectionView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 SectionTitle(L.t("find.selection"))
                 Spacer(minLength: 4)
-                Text(L.n("find.selection.count", find.keptCount, find.result.passages.count)).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1)
+                Text(L.n("find.selection.count", find.keptCount, find.result.passages.count)).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1)
             }
             FlowLayout(spacing: 6) {
                 ForEach(Array(find.ordered.enumerated()), id: \.element.token) { n, t in
                     HStack(spacing: 4) {
                         if n > 0 {
-                            Button { find.flip(t) } label: { Text(L.t(t.exclude ? "find.except" : "find.and")).font(.system(size: 10.5, weight: .bold)).tracking(0.4).foregroundStyle(Theme.text2).padding(.horizontal, 3).frame(height: 26) }
+                            Button { find.flip(t) } label: { Text(L.t(t.exclude ? "find.except" : "find.and")).font(.ui(size: 10.5, weight: .bold)).tracking(0.4).foregroundStyle(Theme.text2).padding(.horizontal, 3).frame(height: 26) }
                                 .buttonStyle(.plain).help(L.t("find.flip.help"))
                         }
                         Pill(term: t, find: find) { find.remove(t) }
@@ -830,7 +830,7 @@ private struct SelectionView: View {
             }
             if doc.info.video != nil {
                 HStack(spacing: 8) {
-                    Text(L.t("find.whole")).font(.system(size: 12))
+                    Text(L.t("find.whole")).font(.ui(size: 12))
                     Spacer(minLength: 6)
                     FlatSwitch(isOn: $find.wholeShots)
                 }.help(L.t("find.whole.help"))
@@ -845,7 +845,7 @@ private struct SelectionView: View {
             Divider()
             Button(L.t("find.back")) { find.clear() }
         } label: {
-            HStack(spacing: 4) { Image(systemName: "plus").font(.system(size: 9.5, weight: .bold)); Text(L.t("find.add")).font(.system(size: 12, weight: .semibold)) }
+            HStack(spacing: 4) { Image(systemName: "plus").font(.ui(size: 9.5, weight: .bold)); Text(L.t("find.add")).font(.ui(size: 12, weight: .semibold)) }
                 .foregroundStyle(Theme.text).padding(.horizontal, 10)
         }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().frame(height: 26)
@@ -869,11 +869,11 @@ private struct SelectionView: View {
                 SectionTitle(L.t("find.passages"))
                 Spacer(minLength: 4)
                 if !find.result.passages.isEmpty {
-                    Button { find.setAll(!find.allChecked) } label: { Text(L.t(find.allChecked ? "find.uncheckall" : "find.checkall")).font(.system(size: 11.5)).foregroundStyle(Theme.text2) }.buttonStyle(.plain)
+                    Button { find.setAll(!find.allChecked) } label: { Text(L.t(find.allChecked ? "find.uncheckall" : "find.checkall")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2) }.buttonStyle(.plain)
                 }
             }
             if find.result.passages.isEmpty {
-                Text(L.t(find.positives.isEmpty ? "find.noterms" : "find.empty.result")).font(.system(size: 12)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
+                Text(L.t(find.positives.isEmpty ? "find.noterms" : "find.empty.result")).font(.ui(size: 12)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
                 Spacer(minLength: 0)
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
@@ -887,9 +887,9 @@ private struct SelectionView: View {
         let n = find.pieces.count, total = find.pieces.reduce(0.0) { $0 + ($1.end - $1.start) }
         return VStack(spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(L.t("find.sum")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Text(L.t("find.sum")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
-                Text("\(n) · \(Fmt.time(total, decimals: false))").font(.system(size: 12, weight: .semibold).monospacedDigit()).lineLimit(1).fixedSize()
+                Text("\(n) · \(Fmt.time(total, decimals: false))").font(.ui(size: 12, weight: .semibold).monospacedDigit()).lineLimit(1).fixedSize()
             }
             Button { find.addToPieces() } label: { Text(n == 0 ? L.t("find.addnone") : L.n("find.add", n)).frame(maxWidth: .infinity) }
                 .buttonStyle(FlatButton(kind: .primary, height: 36)).opacity(n == 0 ? 0.4 : 1).disabled(n == 0)
@@ -911,7 +911,7 @@ private struct PassageRow: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 4, style: .continuous).fill(on ? Theme.accent : .clear)
                     if !on { RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Theme.text2, lineWidth: 1.5) }
-                    if on { Image(systemName: "checkmark").font(.system(size: 8, weight: .heavy)).foregroundStyle(Theme.onAccent) }
+                    if on { Image(systemName: "checkmark").font(.ui(size: 8, weight: .heavy)).foregroundStyle(Theme.onAccent) }
                 }.frame(width: 14, height: 14).frame(width: 18, height: 30).contentShape(Rectangle())
             }.buttonStyle(.plain).disabled(passage.excludedBy != nil)
             Button {
@@ -925,8 +925,8 @@ private struct PassageRow: View {
                         }.frame(width: 64, height: 36).clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                     }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("\(Fmt.time(passage.start, decimals: false)) → \(Fmt.time(passage.end, decimals: false))").font(.system(size: 12, weight: .semibold).monospacedDigit()).lineLimit(1)
-                        Text(passage.excludedBy.map { L.t("find.excluded", $0) } ?? L.t("find.dur.s", max(Int(passage.duration.rounded()), 1))).font(.system(size: 11)).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.tail)
+                        Text("\(Fmt.time(passage.start, decimals: false)) → \(Fmt.time(passage.end, decimals: false))").font(.ui(size: 12, weight: .semibold).monospacedDigit()).lineLimit(1)
+                        Text(passage.excludedBy.map { L.t("find.excluded", $0) } ?? L.t("find.dur.s", max(Int(passage.duration.rounded()), 1))).font(.ui(size: 11)).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.tail)
                     }
                     Spacer(minLength: 0)
                 }.contentShape(Rectangle())

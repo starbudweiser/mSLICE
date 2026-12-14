@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mSLICE — Réglages (maquette)</title>
+<style>
+:root{--bg:#131316;--card:#1c1c1f;--chrome:#131316;--ctl:#2c2c31;--line:#303035;--text:#f3ead8;--text2:#a29c90;--accent:#0a84ff;--on:#fff;--ok:#30d158;--warn:#ff9f0a;--sel:#35353a;--seg:#f08a52}
+[data-theme=light]{--bg:#ece3d0;--card:#f7f1e3;--chrome:#f7f1e3;--ctl:#e1d6bd;--line:#d6c9ab;--text:#2b2619;--text2:#5c533d;--accent:#0369a1;--ok:#276038;--warn:#764b06;--sel:#dbcdae;--seg:#d9622b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0c0e;color:var(--text);font:13px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+[data-theme=light] body,body.light{background:#d9cfb8}
+.tools{display:flex;gap:8px;color:#a29c90}
+.tools button{background:#2c2c31;color:#e4dccb;border:0;border-radius:8px;padding:6px 14px;font:inherit;cursor:pointer}
+.win{width:780px;height:600px;background:var(--bg);border-radius:18px;display:grid;grid-template-columns:196px 1fr;overflow:hidden;border:1px solid var(--line)}
+aside{background:var(--chrome);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.lights{display:flex;gap:8px;padding:2px 6px 16px}.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.tab{display:flex;align-items:center;gap:9px;height:32px;padding:0 10px;border-radius:8px;cursor:pointer;color:var(--text2);border:0;background:none;font:inherit;text-align:left}
+.tab svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover{background:var(--ctl)}.tab.on{background:var(--sel);color:var(--text);font-weight:600}
+.grow{flex:1}
+.support{font-size:11.5px;color:var(--text2);padding:6px 10px}
+main{padding:18px 22px;overflow:auto}
+h1{font-size:17px;margin-bottom:14px}
+section{display:none}section.on{display:block}
+h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin:16px 0 6px}
+h2:first-of-type{margin-top:0}
+.card{background:var(--card);border-radius:12px;padding:2px 14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;border-bottom:1px solid var(--line);padding:6px 0}
+.row:last-child{border:0}
+.row small,.hint{display:block;color:var(--text2);font-size:11.5px}
+.hint{margin:7px 2px 0}
+.segm{display:flex;background:var(--bg);border-radius:8px;padding:2px;flex:none}
+.segm b{font-weight:500;padding:4px 11px;border-radius:6px;color:var(--text2);cursor:pointer;min-width:52px;text-align:center}
+.segm b.on{background:var(--ctl);color:var(--text)}
+.sw{width:36px;height:22px;border-radius:11px;background:var(--ctl);position:relative;cursor:pointer;flex:none;border:0}
+.sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#f3ead8;top:3px;left:3px;transition:transform .12s}
+.sw.on{background:var(--accent)}.sw.on::after{transform:translateX(14px)}
+.btn{background:var(--ctl);color:var(--text);border:0;border-radius:8px;height:28px;min-width:118px;padding:0 12px;font:inherit;font-weight:600;cursor:pointer;flex:none}
+.btn.p{background:var(--accent);color:var(--on)}
+.field{background:var(--bg);border:0;color:var(--accent);font:inherit;font-weight:600;padding:5px 9px;width:150px;text-align:right}
+.state{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ok)}
+.state.w{color:var(--warn)}
+.model{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.model .ic{width:36px;height:36px;border-radius:9px;background:var(--ctl);display:grid;place-items:center}
+.model .ic svg{width:19px;height:19px;fill:none;stroke:var(--text);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.model p{color:var(--text2);font-size:11.5px}
+.model .meta{display:flex;gap:10px;margin-top:3px;font-size:11px;color:var(--text2)}
+.model .act{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.tag{font-size:10px;font-weight:700;text-transform:uppercase;background:var(--ctl);color:var(--seg);border-radius:6px;padding:1px 6px;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:9px 0}
+.chips span{background:var(--ctl);border-radius:12px;padding:3px 10px;font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="tools"><button id="th">Clair / sombre</button></div>
+<div class="win">
+<aside>
+  <div class="lights"><i></i><i></i><i></i></div>
+  <button class="tab" data-p="gen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Général</button>
+  <button class="tab" data-p="exp"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Export</button>
+  <button class="tab on" data-p="rec"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17c1-3 8-3 9 0"/></svg>Reconnaissance</button>
+  <button class="tab" data-p="voi"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 10v4M21 12h0"/></svg>Voix seules</button>
+  <button class="tab" data-p="age"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Assistant</button>
+  <button class="tab" data-p="upd"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>Mises à jour</button>
+  <div class="grow"></div>
+  <div class="support">♥ Soutenir le projet</div>
+</aside>
+<main>
+
+<section id="gen">
+  <h1>Général</h1>
+  <h2>Apparence</h2>
+  <div class="card">
+    <div class="row"><span>Thème</span><div class="segm"><b>Automatique</b><b class="on">Sombre</b><b>Clair</b></div></div>
+    <div class="row"><span>Taille de l'interface<small>⌥ + / ⌥ − / ⌥ 0</small></span><div class="segm"><b>90 %</b><b class="on">100 %</b><b>115 %</b><b>130 %</b><b>150 %</b></div></div>
+    <div class="row"><span>Police très lisible<small>Atkinson Hyperlegible Next</small></span><button class="sw"></button></div>
+    <div class="row"><span>Taille du texte</span><div class="segm"><b class="on">100 %</b><b>115 %</b><b>130 %</b><b>150 %</b></div></div>
+    <div class="row"><span>Langue</span><span style="color:var(--text2)">Celle du Mac</span></div>
+  </div>
+</section>
+
+<section id="exp">
+  <h1>Export</h1>
+  <h2>Noms des fichiers</h2>
+  <div class="card">
+    <div class="row"><span>Numérotation</span><div class="segm"><b class="on">01</b><b>001</b><b>0001</b></div></div>
+    <div class="row"><span>Suffixe</span><input class="field" value="extrait"></div>
+  </div>
+  <h2>Après l'export</h2>
+  <div class="card">
+    <div class="row"><span>Afficher dans le Finder</span><button class="sw on"></button></div>
+    <div class="row"><span>Mettre l'original à la corbeille</span><button class="sw"></button></div>
+  </div>
+  <h2>Clic droit dans le Finder</h2>
+  <div class="card">
+    <div class="row"><span>« Extraire avec mSLICE »</span><span class="state">✓ Activé</span></div>
+  </div>
+</section>
+
+<section id="rec" class="on">
+  <h1>Reconnaissance</h1>
+  <h2>Modèles installés sur ce Mac</h2>
+  <div class="model">
+    <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c2-6 14-6 16 0"/></svg></div>
+    <div><b>Visages</b><p>Retrouve chaque personne à l'image.</p><div class="meta"><span>60 Mo</span><span>AuraFace · Apache 2.0</span></div></div>
+    <div class="act"><span class="state">✓ Installé</span><button class="btn">Supprimer</button></div>
+  </div>
+  <div class="model">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 10v4"/></svg></div>
+    <div><b>Voix</b><p>Reconnaît chaque voix d'une vidéo à l'autre.</p><div class="meta"><span>27 Mo</span><span>CAM++ · Apache 2.0</span></div></div>
+    <div class="act"><span class="state">✓ Installé</span><button class="btn">Supprimer</button></div>
+  </div>
+  <div class="model">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 6h8M14 6h7M3 12h4M10 12h11M3 18h11M17 18h4"/></svg></div>
+    <div><b>Qui parle quand<span class="tag">Nouveau</span></b><p>Repère les changements d'interlocuteur et les paroles qui se chevauchent.</p><div class="meta"><span>environ 22 Mo</span><span>pyannote community-1 · CC BY 4.0</span></div></div>
+    <div class="act"><button class="btn p">Télécharger</button></div>
+  </div>
+  <p class="hint">Les modèles travaillent sur ce Mac. Aucune image ni aucun son n'est envoyé.</p>
+
+  <h2>Bibliothèque de références</h2>
+  <div class="card">
+    <div class="row"><span>Apprendre de mes corrections<small>Les noms que vous donnez servent aux vidéos suivantes.</small></span><button class="sw on"></button></div>
+    <div class="row" style="display:block">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span>3 personnes, 7 références</span><button class="btn">Purger</button></div>
+      <div class="chips"><span>Invité 1</span><span>Invité 2</span><span>Présentateur</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="voi">
+  <h1>Voix seules</h1>
+  <h2>Qualité</h2>
+  <div class="card">
+    <div class="row"><span>Traitement<small>Naturelle garde le timbre. Renforcée retire davantage les musiques fortes.</small></span><div class="segm"><b class="on">Naturelle</b><b>Renforcée</b></div></div>
+  </div>
+</section>
+
+<section id="age">
+  <h1>Assistant</h1>
+  <h2>Accès</h2>
+  <div class="card">
+    <div class="row"><span>Autoriser un agent à piloter mSLICE<small>Il n'écrit que dans le dossier du fichier source.</small></span><button class="sw"></button></div>
+  </div>
+  <h2>Conversation intégrée</h2>
+  <div class="card">
+    <div class="row"><span>Moteur</span><div class="segm"><b class="on">Claude Code</b><b>Anthropic</b><b>Compatible OpenAI</b></div></div>
+    <div class="row"><span>Claude Code</span><span style="display:flex;gap:10px;align-items:center"><span class="state">✓ Détecté</span><button class="btn">Choisir…</button></span></div>
+    <div class="row"><span>Modèle</span><input class="field" placeholder="par défaut"></div>
+    <div class="row"><span>Connexion</span><button class="btn">Tester</button></div>
+  </div>
+  <h2>Autres agents (MCP)</h2>
+  <div class="card">
+    <div class="row"><span>Copier la configuration</span><span style="display:flex;gap:6px"><button class="btn">Claude</button><button class="btn">JSON</button><button class="btn">TOML</button></span></div>
+    <div class="row"><span>Journal des actions</span><button class="btn">Afficher</button></div>
+  </div>
+</section>
+
+<section id="upd">
+  <h1>Mises à jour</h1>
+  <h2>mSLICE 1.25.4</h2>
+  <div class="card">
+    <div class="row"><span>Installer automatiquement</span><button class="sw on"></button></div>
+    <div class="row"><span>Recherche quotidienne</span><button class="btn">Vérifier</button></div>
+    <div class="row"><span>À propos de mSLICE</span><button class="btn">Ouvrir</button></div>
+  </div>
+</section>
+</main>
+</div>
+<script>
+const tabs=[...document.querySelectorAll('.tab')],panes=[...document.querySelectorAll('section')];
+function show(p){tabs.forEach(t=>t.classList.toggle('on',t.dataset.p===p));panes.forEach(s=>s.classList.toggle('on',s.id===p))}
+tabs.forEach(t=>t.onclick=()=>show(t.dataset.p));
+document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>s.classList.toggle('on'));
+document.querySelectorAll('.segm b').forEach(b=>b.onclick=()=>[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b)));
+document.getElementById('th').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};
+if(location.hash)show(location.hash.slice(1));
+</script>
+</body>
+</html>

@@ -107,7 +107,7 @@ final class TimelineView: NSView {
 
         // Règle : repères et heures, images clés
         let step = niceStep(pps)
-        let labelAttrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 10.5), .foregroundColor: text2]
+        let labelAttrs: [NSAttributedString.Key: Any] = [.font: Fonts.ns(10.5), .foregroundColor: text2]
         var tick = (t0 / step).rounded(.down) * step
         ctx.setFillColor(text2.withAlphaComponent(0.9).cgColor)
         while tick <= t1 + step {
@@ -192,7 +192,7 @@ final class TimelineView: NSView {
             ctx.restoreGState()
             if let f = doc?.find {
                 let label = f.ordered.map(\.name).joined(separator: " · ").uppercased() as NSString
-                let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 9.5, weight: .semibold), .foregroundColor: text2, .kern: 0.3]
+                let attrs: [NSAttributedString.Key: Any] = [.font: Fonts.ns(9.5, .semibold), .foregroundColor: text2, .kern: 0.3]
                 let sz = label.size(withAttributes: attrs)
                 if sz.width < w * 0.5 {
                     let bgR = CGRect(x: w - sz.width - 12, y: laneY, width: sz.width + 10, height: TimelineView.laneH)
@@ -217,7 +217,7 @@ final class TimelineView: NSView {
             }
             ctx.restoreGState()
             let label = L.t("dlg.lane").uppercased() as NSString
-            let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 9.5, weight: .semibold), .foregroundColor: text2, .kern: 0.3]
+            let attrs: [NSAttributedString.Key: Any] = [.font: Fonts.ns(9.5, .semibold), .foregroundColor: text2, .kern: 0.3]
             let sz = label.size(withAttributes: attrs)
             if sz.width < w * 0.5 {
                 let bgR = CGRect(x: w - sz.width - 12, y: laneY, width: sz.width + 10, height: TimelineView.laneH)
@@ -287,7 +287,7 @@ final class TimelineView: NSView {
 
     private func badge(_ s: String, center c: CGPoint, color: NSColor, _ ctx: CGContext) {
         ctx.setFillColor(color.cgColor); ctx.fillEllipse(in: CGRect(x: c.x - 10, y: c.y - 10, width: 20, height: 20))
-        let a: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11, weight: .bold), .foregroundColor: NSColor.white]
+        let a: [NSAttributedString.Key: Any] = [.font: Fonts.ns(11, .bold), .foregroundColor: NSColor.white]
         let sz = (s as NSString).size(withAttributes: a)
         (s as NSString).draw(at: NSPoint(x: c.x - sz.width / 2, y: c.y - sz.height / 2), withAttributes: a)
     }

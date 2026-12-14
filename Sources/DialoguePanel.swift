@@ -35,9 +35,9 @@ private struct SourceRow: View {
                     Circle().strokeBorder(on ? Theme.accent : Theme.text2.opacity(0.5), lineWidth: 1.5).frame(width: 14, height: 14)
                     if on { Circle().fill(Theme.accent).frame(width: 7, height: 7) }
                 }
-                Text(title).font(.system(size: 12.5, weight: on ? .semibold : .regular)).lineLimit(1).truncationMode(.middle)
+                Text(title).font(.ui(size: 12.5, weight: on ? .semibold : .regular)).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 4)
-                if let value { Text(value).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1) }
+                if let value { Text(value).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1) }
             }
             .padding(.horizontal, 10).frame(height: 34).contentShape(Rectangle())
             .selectableSurface(selected: on)
@@ -67,7 +67,7 @@ private struct DialogueSource: View {
                                         .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: 100, height: 34)
                                 }
                             }
-                        Text(note(subs: subs, hasSubs: !dialogues.sources.isEmpty)).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 10).padding(.top, 6).padding(.bottom, 2)
+                        Text(note(subs: subs, hasSubs: !dialogues.sources.isEmpty)).font(.ui(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 10).padding(.top, 6).padding(.bottom, 2)
                     }
                     Card(padding: 12, spacing: 6) {
                         HStack {
@@ -75,24 +75,24 @@ private struct DialogueSource: View {
                             Spacer(minLength: 4)
                             if dialogues.hasProtagonists { Tag(text: L.n("dlg.who.tag", dialogues.protagonists.count), kind: .ok) }
                         }
-                        Text(L.t(dialogues.hasProtagonists ? "dlg.who.note" : "dlg.who.none")).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                        Text(L.t(dialogues.hasProtagonists ? "dlg.who.note" : "dlg.who.none")).font(.ui(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                         if !dialogues.hasProtagonists {
                             Button { UserDefaults.standard.set(2, forKey: "rightTab") } label: { Text(L.t("dlg.who.open")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton()).padding(.top, 2)
                         }
                     }
                     if let f = dialogues.failure {
-                        Text(L.t(f)).font(.system(size: 11.5)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                        Text(L.t(f)).font(.ui(size: 11.5)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                     }
                     if dialogues.askInstall { installCard }
                     if dialogues.installing {
-                        Card(padding: 12) { HStack(spacing: 8) { ProgressView().controlSize(.small); Text(L.t("dlg.installing")).font(.system(size: 12)).foregroundStyle(Theme.text2) } }
+                        Card(padding: 12) { HStack(spacing: 8) { ProgressView().controlSize(.small); Text(L.t("dlg.installing")).font(.ui(size: 12)).foregroundStyle(Theme.text2) } }
                     }
                 }
             }
             VStack(spacing: 6) {
                 Button { dialogues.start() } label: { Text(L.t("dlg.go")).frame(maxWidth: .infinity) }
                     .buttonStyle(FlatButton(kind: .primary, height: 36)).disabled(!canGo).opacity(canGo ? 1 : 0.4)
-                Text(L.t(subs ? "dlg.go.time.subs" : "dlg.go.time")).font(.system(size: 11)).foregroundStyle(Theme.text2)
+                Text(L.t(subs ? "dlg.go.time.subs" : "dlg.go.time")).font(.ui(size: 11)).foregroundStyle(Theme.text2)
                 if dialogues.hasLines { Button { dialogues.backToList() } label: { Text(L.t("dlg.back")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton()) }
             }
         }
@@ -115,9 +115,9 @@ private struct DialogueSource: View {
 
     private var installCard: some View {
         Card(padding: 12, spacing: 8) {
-            Text(L.t("dlg.install.title")).font(.system(size: 13, weight: .semibold))
+            Text(L.t("dlg.install.title")).font(.ui(size: 13, weight: .semibold))
             Text(L.t("dlg.install.body", TranscriptionSupport.languages.first { $0.code == dialogues.language }?.label ?? dialogues.language))
-                .font(.system(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                .font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Button { dialogues.acceptInstall() } label: { Text(L.t("dlg.install.go")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(kind: .primary))
                 Button { dialogues.askInstall = false } label: { Text(L.t("dlg.cancel")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton())
@@ -133,7 +133,7 @@ private struct DialogueRunning: View {
     var body: some View {
         let speech = dialogues.step == "speech"
         Card(padding: 16, spacing: 12) {
-            Text(L.t("dlg.running")).font(.system(size: 13, weight: .semibold)).frame(maxWidth: .infinity)
+            Text(L.t("dlg.running")).font(.ui(size: 13, weight: .semibold)).frame(maxWidth: .infinity)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.ctl)
@@ -151,11 +151,11 @@ private struct DialogueRunning: View {
     private enum StepState { case done, running, waiting }
     private func step(_ title: String, state: StepState, value: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: state == .done ? "checkmark" : "circle").font(.system(size: 11, weight: .semibold)).frame(width: 16)
+            Image(systemName: state == .done ? "checkmark" : "circle").font(.ui(size: 11, weight: .semibold)).frame(width: 16)
                 .foregroundStyle(state == .done ? Theme.ok : state == .running ? Theme.accent : Theme.text2.opacity(0.5))
-            Text(title).font(.system(size: 12)).foregroundStyle(state == .waiting ? Theme.text2 : Theme.text)
+            Text(title).font(.ui(size: 12)).foregroundStyle(state == .waiting ? Theme.text2 : Theme.text)
             Spacer(minLength: 0)
-            Text(state == .waiting && value.isEmpty ? L.t("dlg.step.wait") : value).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2)
+            Text(state == .waiting && value.isEmpty ? L.t("dlg.step.wait") : value).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2)
         }
     }
 }
@@ -181,7 +181,7 @@ private struct DialogueList: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: 4) {
                         ForEach(lines) { l in row(l).id(l.id) }
-                        if lines.isEmpty { Text(L.t("dlg.none")).font(.system(size: 12)).foregroundStyle(Theme.text2).padding(.top, 20) }
+                        if lines.isEmpty { Text(L.t("dlg.none")).font(.ui(size: 12)).foregroundStyle(Theme.text2).padding(.top, 20) }
                     }
                 }
                 .onChange(of: dialogues.selected) { _, id in if let id, dialogues.editing == nil { withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(id) } } }
@@ -193,13 +193,13 @@ private struct DialogueList: View {
     private var header: some View {
         Card(padding: 10, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(L.t("dlg.list.title", dialogues.activeCount)).font(.system(size: 13, weight: .semibold)).numberTicker(dialogues.activeCount)
+                Text(L.t("dlg.list.title", dialogues.activeCount)).font(.ui(size: 13, weight: .semibold)).numberTicker(dialogues.activeCount)
                 Spacer(minLength: 4)
-                if let s = dialogues.data { Text(L.t(s.kind == .subtitles ? "dlg.from.subtitles" : "dlg.from.transcript", s.detail)).font(.system(size: 11)).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.middle) }
+                if let s = dialogues.data { Text(L.t(s.kind == .subtitles ? "dlg.from.subtitles" : "dlg.from.transcript", s.detail)).font(.ui(size: 11)).foregroundStyle(Theme.text2).lineLimit(1).truncationMode(.middle) }
             }
             HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.text2)
-                TextField(L.t("dlg.search"), text: $dialogues.query).textFieldStyle(.plain).font(.system(size: 12))
+                Image(systemName: "magnifyingglass").font(.ui(size: 11, weight: .medium)).foregroundStyle(Theme.text2)
+                TextField(L.t("dlg.search"), text: $dialogues.query).textFieldStyle(.plain).font(.ui(size: 12))
                 if !dialogues.query.isEmpty { Button { dialogues.query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.text2) }.buttonStyle(.plain) }
             }.padding(.horizontal, 10).frame(height: 28).background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
             if !dialogues.speakerNames.isEmpty || dialogues.unknownCount > 0 {
@@ -232,7 +232,7 @@ private struct DialogueList: View {
         let on = dialogues.selected == l.id || dialogues.multi.contains(l.id), editing = dialogues.editing == l.id
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(Fmt.time(l.start)).font(.system(size: 10.5, weight: .medium).monospacedDigit()).foregroundStyle(Theme.text2).frame(width: 44, alignment: .leading)
+                Text(Fmt.time(l.start)).font(.ui(size: 10.5, weight: .medium).monospacedDigit()).foregroundStyle(Theme.text2).frame(width: 44, alignment: .leading)
                 VStack(alignment: .leading, spacing: 3) {
                     if let n = dialogues.displayName(l) {
                         if renamingLine == l.id {
@@ -240,18 +240,18 @@ private struct DialogueList: View {
                             RenameField(draft: $renameDraft, onCommit: { commitLineRename(n) }, onCancel: { renamingLine = nil })
                         } else {
                             HStack(spacing: 6) {
-                                HStack(spacing: 5) { Circle().fill(dialogues.color(named: n)).frame(width: 8, height: 8); Text(n).font(.system(size: 10.5, weight: .semibold)).lineLimit(1) }
+                                HStack(spacing: 5) { Circle().fill(dialogues.color(named: n)).frame(width: 8, height: 8); Text(n).font(.ui(size: 10.5, weight: .semibold)).lineLimit(1) }
                                     .padding(.horizontal, 8).frame(height: 18).background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
                                     .highPriorityGesture(TapGesture(count: 2).onEnded { startLineRename(l.id, n) })
                                 if on && !editing {
-                                    Button { startLineRename(l.id, n) } label: { Image(systemName: "pencil").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 18, height: 18) }
+                                    Button { startLineRename(l.id, n) } label: { Image(systemName: "pencil").font(.ui(size: 10, weight: .semibold)).foregroundStyle(Theme.text2).frame(width: 18, height: 18) }
                                         .buttonStyle(.plain).help(L.t("dlg.rename.help"))
                                 }
                             }
                         }
                     } else { Tag(text: L.t("dlg.who.unknown"), kind: .warn) }
                     if editing { editor(l) } else {
-                        Text(l.text).font(.system(size: 12.5)).foregroundStyle(l.discarded ? Theme.text2 : Theme.text)
+                        Text(l.text).font(.ui(size: 12.5)).foregroundStyle(l.discarded ? Theme.text2 : Theme.text)
                             .strikethrough(l.discarded).fixedSize(horizontal: false, vertical: true)
                     }
                     if !editing, l.corrected || l.discarded {
@@ -265,7 +265,7 @@ private struct DialogueList: View {
                     Button { dialogues.listen(l) } label: { Text("▶ " + L.t("dlg.listen")).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(height: 26))
                     Button { begin(l) } label: { Text(L.t("dlg.edit")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(height: 26))
                     Button { dialogues.setDiscarded(l.id, !l.discarded) } label: { Text(L.t(l.discarded ? "dlg.restore" : "dlg.discard")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(height: 26))
-                }.font(.system(size: 11.5))
+                }.font(.ui(size: 11.5))
                 speakerMenu(l)
             }
         }
@@ -311,8 +311,8 @@ private struct DialogueList: View {
             if let n = dialogues.displayName(l) { Button(L.t("dlg.rename")) { startLineRename(l.id, n) } }
             Button(L.t("dlg.who.nobody")) { dialogues.setSpeaker(l.id, protagonist: nil) }
         } label: {
-            HStack { Text(L.t("dlg.who.menu") + " : " + current).lineLimit(1).truncationMode(.tail); Spacer(minLength: 4); Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)) }
-                .font(.system(size: 11.5)).padding(.horizontal, 10).frame(height: 26).frame(maxWidth: .infinity)
+            HStack { Text(L.t("dlg.who.menu") + " : " + current).lineLimit(1).truncationMode(.tail); Spacer(minLength: 4); Image(systemName: "chevron.up.chevron.down").font(.ui(size: 9, weight: .semibold)) }
+                .font(.ui(size: 11.5)).padding(.horizontal, 10).frame(height: 26).frame(maxWidth: .infinity)
                 .background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous))
         }.menuStyle(.borderlessButton).menuIndicator(.hidden)
     }
@@ -321,20 +321,20 @@ private struct DialogueList: View {
         VStack(alignment: .leading, spacing: 6) {
             LineEditor(text: $draft, cursor: $cursor, handle: handle).frame(height: 74)
                 .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            TextField(L.t("dlg.who.name.ph"), text: $nameDraft).textFieldStyle(.plain).font(.system(size: 12)).padding(.horizontal, 8).frame(height: 26)
+            TextField(L.t("dlg.who.name.ph"), text: $nameDraft).textFieldStyle(.plain).font(.ui(size: 12)).padding(.horizontal, 8).frame(height: 26)
                 .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text(L.t("dlg.edit.hint")).font(.system(size: 10.5)).foregroundStyle(cutHint ? Theme.warn : Theme.text2).fixedSize(horizontal: false, vertical: true)
+            Text(L.t("dlg.edit.hint")).font(.ui(size: 10.5)).foregroundStyle(cutHint ? Theme.warn : Theme.text2).fixedSize(horizontal: false, vertical: true)
             // « Couper en deux ici » sur sa propre ligne (le libellé entier tient) ; la position est lue dans la zone de texte au moment du clic, sans dépendre d'un état copié.
             Button {
                 let off = handle.characterOffset(in: draft)
                 if off > 0, off < draft.count { commit(l); dialogues.split(l.id, at: off); dialogues.editing = nil }
                 else { withAnimation(.easeOut(duration: 0.15)) { cutHint = true } }
             } label: { Text(L.t("dlg.split")).lineLimit(1).frame(maxWidth: .infinity) }
-                .buttonStyle(FlatButton(height: 26)).font(.system(size: 11.5)).disabled(draft.count < 2)
+                .buttonStyle(FlatButton(height: 26)).font(.ui(size: 11.5)).disabled(draft.count < 2)
             HStack(spacing: 6) {
                 Button { commit(l); dialogues.editing = nil } label: { Text(L.t("dlg.save")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(kind: .primary, height: 26))
                 Button { dialogues.editing = nil } label: { Text(L.t("dlg.cancel")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(height: 26))
-            }.font(.system(size: 11.5))
+            }.font(.ui(size: 11.5))
         }
     }
 
@@ -353,8 +353,8 @@ private struct DialogueList: View {
                 Button { withAnimation(.easeOut(duration: 0.15)) { dialogues.mergeSelected() } } label: { Text(L.t("dlg.merge", dialogues.multi.count)).lineLimit(1).frame(maxWidth: .infinity) }
                     .buttonStyle(FlatButton(kind: .primary, height: 28)).disabled(!ok).opacity(ok ? 1 : 0.45)
                 Button { dialogues.multi = [] } label: { Text(L.t("dlg.merge.clear")).lineLimit(1).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(height: 28))
-            }.font(.system(size: 11.5))
-            if !ok { Text(L.t("dlg.merge.hint")).font(.system(size: 10.5)).foregroundStyle(Theme.warn).fixedSize(horizontal: false, vertical: true) }
+            }.font(.ui(size: 11.5))
+            if !ok { Text(L.t("dlg.merge.hint")).font(.ui(size: 10.5)).foregroundStyle(Theme.warn).fixedSize(horizontal: false, vertical: true) }
         }
     }
 
@@ -367,10 +367,10 @@ private struct DialogueList: View {
                 Button { dialogues.exportFiles() } label: {
                     Text(dialogues.exporting ? "\(Int(dialogues.exportProgress * 100)) %" : L.t("dlg.export")).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
                 }.buttonStyle(FlatButton()).disabled(dialogues.exporting || dialogues.chosen.isEmpty).opacity(dialogues.exporting || dialogues.chosen.isEmpty ? 0.45 : 1)
-            }.font(.system(size: 11.5))
+            }.font(.ui(size: 11.5))
             Button { dialogues.openSend() } label: { Text(L.n("dlg.send", dialogues.activeCount)).frame(maxWidth: .infinity) }
                 .buttonStyle(CastButton()).disabled(dialogues.activeCount == 0).opacity(dialogues.activeCount == 0 ? 0.45 : 1)
-            HStack(spacing: 5) { Key("Espace"); Text(L.t("dlg.keys.listen")).font(.system(size: 10.5)).foregroundStyle(Theme.text2) }
+            HStack(spacing: 5) { Key("Espace"); Text(L.t("dlg.keys.listen")).font(.ui(size: 10.5)).foregroundStyle(Theme.text2) }
         }
     }
 }
@@ -384,7 +384,7 @@ private struct RenameField: View {
     @State private var done = false
     var body: some View {
         TextField("", text: $draft).textFieldStyle(.plain).focused($focused)
-            .font(.system(size: 11.5, weight: .semibold)).padding(.horizontal, 10).frame(width: max(110, CGFloat(draft.count) * 7 + 28), height: 24)
+            .font(.ui(size: 11.5, weight: .semibold)).padding(.horizontal, 10).frame(width: max(110, CGFloat(draft.count) * 7 + 28), height: 24)
             .background(Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).strokeBorder(Theme.accent, lineWidth: 1.5))
             .onSubmit { done = true; onCommit() }
@@ -405,7 +405,7 @@ private struct SpeakerChip: View {
             else { Circle().fill(dialogues.color(named: name)).frame(width: 8, height: 8) }
             Text("\(name) · \(count)").lineLimit(1)
         }
-        .font(.system(size: 11.5, weight: on ? .semibold : .regular))
+        .font(.ui(size: 11.5, weight: on ? .semibold : .regular))
         .padding(.horizontal, 10).frame(height: 24)
         .foregroundStyle(on ? Theme.onAccent : Theme.text).background(on ? Theme.accent : Theme.ctl, in: RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous))
         .task(id: name) {
@@ -421,7 +421,7 @@ private struct SwitchRow: View {
     @Binding var isOn: Bool
     var enabled = true
     var body: some View {
-        HStack { Text(title).font(.system(size: 12.5)).lineLimit(2).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 6); FlatSwitch(isOn: $isOn) }
+        HStack { Text(title).font(.ui(size: 12.5)).lineLimit(2).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 6); FlatSwitch(isOn: $isOn) }
             .padding(.vertical, 3).opacity(enabled ? 1 : 0.45).disabled(!enabled)
     }
 }
@@ -432,8 +432,8 @@ private struct FieldRow: View {
     var placeholder = ""
     var body: some View {
         HStack(spacing: 8) {
-            Text(label).font(.system(size: 11.5)).foregroundStyle(Theme.text2).frame(width: 58, alignment: .leading)
-            TextField(placeholder, text: $text).textFieldStyle(.plain).font(.system(size: 12.5)).padding(.horizontal, 8).frame(height: 28)
+            Text(label).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).frame(width: 58, alignment: .leading)
+            TextField(placeholder, text: $text).textFieldStyle(.plain).font(.ui(size: 12.5)).padding(.horizontal, 8).frame(height: 28)
                 .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
     }
@@ -452,44 +452,44 @@ private struct DialogueSend: View {
                         FieldRow(label: L.t("dlg.send.title"), text: $dialogues.cast.title)
                         FieldRow(label: L.t("dlg.send.episode"), text: $dialogues.cast.episode, placeholder: L.t("dlg.send.episode.ph"))
                         HStack(spacing: 8) {
-                            Text(L.t("dlg.send.lang")).font(.system(size: 11.5)).foregroundStyle(Theme.text2).frame(width: 58, alignment: .leading)
+                            Text(L.t("dlg.send.lang")).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).frame(width: 58, alignment: .leading)
                             Menu {
                                 ForEach(TranscriptionSupport.languages, id: \.code) { l in Button(l.label) { dialogues.cast.lang = String(l.code.prefix(2)).lowercased() } }
-                            } label: { Text((TranscriptionSupport.languages.first { $0.code.hasPrefix(dialogues.cast.lang) }?.label ?? dialogues.cast.lang) + " ▾").font(.system(size: 12.5)) }
+                            } label: { Text((TranscriptionSupport.languages.first { $0.code.hasPrefix(dialogues.cast.lang) }?.label ?? dialogues.cast.lang) + " ▾").font(.ui(size: 12.5)) }
                                 .menuStyle(.borderlessButton).fixedSize()
                             Spacer(minLength: 0)
                         }
                     }
                     Card(padding: 12, spacing: 6) {
-                        HStack { SectionTitle(L.t("dlg.send.chars")); Spacer(minLength: 4); Text(L.t("dlg.send.chars.sub")).font(.system(size: 10.5)).foregroundStyle(Theme.text2) }
+                        HStack { SectionTitle(L.t("dlg.send.chars")); Spacer(minLength: 4); Text(L.t("dlg.send.chars.sub")).font(.ui(size: 10.5)).foregroundStyle(Theme.text2) }
                         let names = dialogues.speakerNames
-                        if names.isEmpty { Text(L.t("dlg.send.chars.none")).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
+                        if names.isEmpty { Text(L.t("dlg.send.chars.none")).font(.ui(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
                         ForEach(names, id: \.name) { n in
                             HStack(spacing: 8) {
                                 Circle().fill(dialogues.color(named: n.name)).frame(width: 8, height: 8)
                                 TextField(n.name, text: Binding(get: { dialogues.sendNames[n.name] ?? n.name }, set: { dialogues.sendNames[n.name] = $0 }))
-                                    .textFieldStyle(.plain).font(.system(size: 12.5)).padding(.horizontal, 8).frame(height: 26)
+                                    .textFieldStyle(.plain).font(.ui(size: 12.5)).padding(.horizontal, 8).frame(height: 26)
                                     .background(Theme.ctl, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                                Text("\(n.count)").font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).frame(minWidth: 18, alignment: .trailing)
+                                Text("\(n.count)").font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).frame(minWidth: 18, alignment: .trailing)
                             }
                         }
-                        if dialogues.unknownCount > 0 { Text(L.n("dlg.send.nochar", dialogues.unknownCount)).font(.system(size: 11)).foregroundStyle(Theme.warn) }
+                        if dialogues.unknownCount > 0 { Text(L.n("dlg.send.nochar", dialogues.unknownCount)).font(.ui(size: 11)).foregroundStyle(Theme.warn) }
                     }
                     Card(padding: 12, spacing: 4) {
                         SectionTitle(L.t("dlg.send.content"))
                         SwitchRow(title: L.t("dlg.send.audio"), isOn: $dialogues.cast.audio, enabled: doc.info.audio != nil)
                         SwitchRow(title: L.t("dlg.send.isolate"), isOn: $dialogues.cast.isolate, enabled: dialogues.cast.audio && dialogues.voiceIsolationAvailable)
-                        if dialogues.cast.isolate && dialogues.cast.audio { Text(L.t("dlg.send.isolate.note")).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
+                        if dialogues.cast.isolate && dialogues.cast.audio { Text(L.t("dlg.send.isolate.note")).font(.ui(size: 11)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
                         SwitchRow(title: L.t("dlg.send.tags"), isOn: $dialogues.cast.tags)
                     }
-                    Text(L.t("dlg.send.copyright")).font(.system(size: 10.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
-                    if let f = dialogues.sendFailure { Text(L.t(f)).font(.system(size: 11.5)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
+                    Text(L.t("dlg.send.copyright")).font(.ui(size: 10.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+                    if let f = dialogues.sendFailure { Text(L.t(f)).font(.ui(size: 11.5)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
                 }
             }
             VStack(spacing: 6) {
                 let ok = dialogues.castingAvailable && !dialogues.cast.title.trimmingCharacters(in: .whitespaces).isEmpty
                 Button { dialogues.send() } label: { Text(L.n("dlg.send", dialogues.sendable.count)).frame(maxWidth: .infinity) }.buttonStyle(CastButton()).disabled(!ok).opacity(ok ? 1 : 0.45)
-                if !dialogues.castingAvailable { Text(L.t("dlg.send.nocasting")).font(.system(size: 10.5)).foregroundStyle(Theme.warn) }
+                if !dialogues.castingAvailable { Text(L.t("dlg.send.nocasting")).font(.ui(size: 10.5)).foregroundStyle(Theme.warn) }
                 Button { dialogues.closeSend() } label: { Text(L.t("dlg.cancel")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton())
             }
         }
@@ -500,14 +500,14 @@ private struct DialogueSending: View {
     @ObservedObject var dialogues: DialogueModel
     var body: some View {
         Card(padding: 16, spacing: 12) {
-            Text(L.t("dlg.send.running")).font(.system(size: 13, weight: .semibold)).frame(maxWidth: .infinity)
+            Text(L.t("dlg.send.running")).font(.ui(size: 13, weight: .semibold)).frame(maxWidth: .infinity)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.ctl)
                     RoundedRectangle(cornerRadius: Theme.rChip, style: .continuous).fill(Theme.ok).frame(width: max(g.size.width * dialogues.sendProgress, 6))
                 }
             }.frame(height: 6)
-            Text("\(Int(dialogues.sendProgress * 100)) %").font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).frame(maxWidth: .infinity)
+            Text("\(Int(dialogues.sendProgress * 100)) %").font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2).frame(maxWidth: .infinity)
             Button { dialogues.cancelSend() } label: { Text(L.t("dlg.cancel")).frame(minWidth: 90) }.buttonStyle(FlatButton()).frame(maxWidth: .infinity)
         }
     }
@@ -519,11 +519,11 @@ private struct DialogueSent: View {
         let r = dialogues.sendResult
         Card(padding: 16, spacing: 10) {
             VStack(spacing: 10) {
-                Image(systemName: "checkmark").font(.system(size: 18, weight: .bold)).foregroundStyle(.white).frame(width: 44, height: 44).background(Theme.ok, in: Circle())
-                Text(L.n("dlg.sent.title", r?.count ?? 0)).font(.system(size: 13, weight: .semibold)).multilineTextAlignment(.center)
+                Image(systemName: "checkmark").font(.ui(size: 18, weight: .bold)).foregroundStyle(.white).frame(width: 44, height: 44).background(Theme.ok, in: Circle())
+                Text(L.n("dlg.sent.title", r?.count ?? 0)).font(.ui(size: 13, weight: .semibold)).multilineTextAlignment(.center)
                 let head = dialogues.cast.title + (dialogues.cast.episode.isEmpty ? "" : " · " + dialogues.cast.episode)
                 let who = (r?.perCharacter ?? []).map { "\($0.name) \($0.count)" }.joined(separator: ", ")
-                Text(L.t("dlg.sent.body", head + (who.isEmpty ? "." : " — " + who + "."))).font(.system(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text(L.t("dlg.sent.body", head + (who.isEmpty ? "." : " — " + who + "."))).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity)
             VStack(spacing: 8) {
                 Button { dialogues.openCasting() } label: { Text(L.t("dlg.sent.open")).frame(maxWidth: .infinity) }.buttonStyle(FlatButton(kind: .primary))
@@ -536,7 +536,7 @@ private struct DialogueSent: View {
 /// Bouton vert d'envoi à mCASTING.
 private struct CastButton: ButtonStyle {
     func makeBody(configuration c: Configuration) -> some View {
-        c.label.font(.system(size: 12.5, weight: .semibold)).padding(.horizontal, 12).frame(height: 38).foregroundStyle(.white)
+        c.label.font(.ui(size: 12.5, weight: .semibold)).padding(.horizontal, 12).frame(height: 38).foregroundStyle(.white)
             .background(Theme.ok, in: RoundedRectangle(cornerRadius: Theme.rControl, style: .continuous)).opacity(c.isPressed ? 0.85 : 1)
     }
 }
