@@ -28,11 +28,11 @@ func icon(_ ctx: CGContext, _ v: Int) {
         ctx.addPath(blade); ctx.fillPath()
     case 2:   // crochets I / O autour d'une onde
         ctx.setFillColor(rgb(0xE8A257)); ctx.fill(tile)
-        ctx.setStrokeColor(ink); ctx.setLineWidth(72); ctx.setLineCap(.round); ctx.setLineJoin(.round)
+        ctx.setStrokeColor(ink); ctx.setLineWidth(54); ctx.setLineCap(.round); ctx.setLineJoin(.round)
         let l = CGMutablePath(); l.move(to: CGPoint(x: 340, y: 292)); l.addLine(to: CGPoint(x: 252, y: 292)); l.addLine(to: CGPoint(x: 252, y: 732)); l.addLine(to: CGPoint(x: 340, y: 732))
         let r = CGMutablePath(); r.move(to: CGPoint(x: 684, y: 292)); r.addLine(to: CGPoint(x: 772, y: 292)); r.addLine(to: CGPoint(x: 772, y: 732)); r.addLine(to: CGPoint(x: 684, y: 732))
         ctx.addPath(l); ctx.strokePath(); ctx.addPath(r); ctx.strokePath()
-        ctx.setLineWidth(42)
+        ctx.setLineWidth(32)
         for (i, h) in [150.0, 290, 420, 290, 150].enumerated() {
             let x = 380 + CGFloat(i) * 66
             ctx.move(to: CGPoint(x: x, y: 512 - h / 2)); ctx.addLine(to: CGPoint(x: x, y: 512 + h / 2)); ctx.strokePath()
