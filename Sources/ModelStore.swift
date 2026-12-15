@@ -133,7 +133,7 @@ final class ModelStore: ObservableObject {
         let packages = top.filter { $0.hasSuffix(".mlpackage") }
         guard packages.count == 1 else { throw ModelRejected(errorDescription: "package") }
         try await compile(payload.appendingPathComponent(packages[0]), to: part.appendingPathComponent("model.mlmodelc"))
-        for note in ["LICENSE.txt", "NOTICE.txt"] where top.contains(note) {
+        for note in ["LICENSE.txt", "NOTICE.txt", "NOTICE.md", "bands.json"] where top.contains(note) {
             let src = payload.appendingPathComponent(note)
             if let a = try? fm.attributesOfItem(atPath: src.path), a[.type] as? FileAttributeType == .typeRegular, (a[.size] as? Int64 ?? 0) < (1 << 20) { try? fm.copyItem(at: src, to: part.appendingPathComponent(note)) }
         }

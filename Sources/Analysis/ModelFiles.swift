@@ -33,7 +33,14 @@ enum ModelCatalog {
         url: URL(string: "https://github.com/starbudweiser/mSLICE-models/releases/download/voices-campplus-1/CAMPPlus-CoreML.zip"),
         sha256: "7876dfbfd9df44110e7b94fc1bbee209b92726ff1a91ffe2acf1cfe6dd99dff6",
         license: "Apache 2.0 (CAM++, 3D-Speaker)", kind: .coreMLArchive)
-    static let all = [characters, voices]
+    /// Isolation de la voix haute qualité : Mel-Band RoFormer (poids Kimberley Jensen, MIT ; code lucidrains/audio-separator, MIT), converti en Core ML 16 bits (normes en 32 bits),
+    /// avec `bands.json` (regroupement des bandes de fréquence). Même fichier que celui de mSOUND, publié dans la release `modele-melband-3` du dépôt `starbudweiser/mSOUND`.
+    static let melband = ModelSpec(
+        id: "melband", sizeMB: 404,
+        url: URL(string: "https://github.com/starbudweiser/mSOUND/releases/download/modele-melband-3/MelBandRoformer-3.zip"),
+        sha256: "95150f137af72cec7077f201e074c286a1f17d423683e0ef5dd481aaa0d9a0b5",
+        license: "MIT (Mel-Band RoFormer, Kimberley Jensen)", kind: .coreMLArchive)
+    static let all = [characters, voices, melband]
 }
 
 struct ModelRejected: LocalizedError { let errorDescription: String? }

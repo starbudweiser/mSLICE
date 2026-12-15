@@ -9,6 +9,7 @@ let cs = CGColorSpace(name: CGColorSpace.sRGB)!
 
 func rgb(_ v: UInt32) -> CGColor { CGColor(srgbRed: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1) }
 let white = rgb(0xFFFFFF)
+let ink = rgb(0x1C1408)            // symboles de l'icône retenue (fond ambre commun aux outils mTRIM, mSOUND, mSLICE et mSNAP : contraste 8,4:1)
 
 /// Dessine l'icône n° `v` dans un espace de 1024 × 1024 (carré d'appli de 824 px centré).
 func icon(_ ctx: CGContext, _ v: Int) {
@@ -26,8 +27,8 @@ func icon(_ ctx: CGContext, _ v: Int) {
         blade.addQuadCurve(to: CGPoint(x: 62, y: -40), control: CGPoint(x: 190, y: -100)); blade.closeSubpath()
         ctx.addPath(blade); ctx.fillPath()
     case 2:   // crochets I / O autour d'une onde
-        ctx.setFillColor(rgb(0x4338CA)); ctx.fill(tile)
-        ctx.setStrokeColor(white); ctx.setLineWidth(72); ctx.setLineCap(.round); ctx.setLineJoin(.round)
+        ctx.setFillColor(rgb(0xE8A257)); ctx.fill(tile)
+        ctx.setStrokeColor(ink); ctx.setLineWidth(72); ctx.setLineCap(.round); ctx.setLineJoin(.round)
         let l = CGMutablePath(); l.move(to: CGPoint(x: 340, y: 292)); l.addLine(to: CGPoint(x: 252, y: 292)); l.addLine(to: CGPoint(x: 252, y: 732)); l.addLine(to: CGPoint(x: 340, y: 732))
         let r = CGMutablePath(); r.move(to: CGPoint(x: 684, y: 292)); r.addLine(to: CGPoint(x: 772, y: 292)); r.addLine(to: CGPoint(x: 772, y: 732)); r.addLine(to: CGPoint(x: 684, y: 732))
         ctx.addPath(l); ctx.strokePath(); ctx.addPath(r); ctx.strokePath()

@@ -67,6 +67,19 @@ if let i = CommandLine.arguments.firstIndex(of: "--iso-run"), CommandLine.argume
     dispatchMain()
 }
 
+// `mSLICE --melband-run <entrée.wav> <sortie.wav>` : isolation haute qualité (Mel-Band RoFormer) sans fenêtre ; le modèle doit être installé (`--install-model <zip> melband`).
+if let i = CommandLine.arguments.firstIndex(of: "--melband-run"), CommandLine.arguments.indices.contains(i + 2) {
+    let a = URL(fileURLWithPath: CommandLine.arguments[i + 1]), b = URL(fileURLWithPath: CommandLine.arguments[i + 2])
+    Task { @MainActor in
+        let work = FileManager.default.temporaryDirectory.appendingPathComponent("mb-test-\(UUID().uuidString.prefix(6))")
+        try? FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: work) }
+        let t0 = Date(); let ok = await MelBand.run(input: a, output: b, work: work, job: AnalysisJob(), progress: { p in FileHandle.standardError.write(Data(String(format: "\r%3d %%", Int(p * 100)).utf8)) })
+        print(ok ? "\nOK : \(String(format: "%.1f", Date().timeIntervalSince(t0))) s" : "\nÉCHEC"); exit(ok ? 0 : 1)
+    }
+    dispatchMain()
+}
+
 // `mSLICE --dfn-run <entrée.wav (48 kHz mono)> <sortie.wav>` : débruitage DeepFilterNet3 sans fenêtre (essais de fidélité), sortie en flottants.
 if let i = CommandLine.arguments.firstIndex(of: "--dfn-run"), CommandLine.arguments.indices.contains(i + 2) {
     let a = URL(fileURLWithPath: CommandLine.arguments[i + 1]), b = URL(fileURLWithPath: CommandLine.arguments[i + 2])

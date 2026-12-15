@@ -21,16 +21,16 @@ enum Theme {
     static let lineNS = dyn(0x303035, 0xd6c9ab)         // filets
     static let textNS = dyn(0xf5f5f7, 0x2b2619)
     static let text2NS = dyn(0x98989f, 0x5c533d)
-    static let accentNS = dyn(0x0a84ff, 0x0369a1)       // choix actifs et bouton principal : bleu système
-    static let onAccentNS = dyn(0xffffff, 0xffffff)
+    static let accentNS = dyn(0xE8A257, 0x8A5316)       // choix actifs et bouton principal : ambre commun à mTRIM, mSOUND, mSLICE et mSNAP (fond des icônes)
+    static let onAccentNS = dyn(0x1C1408, 0xffffff)
     static let brandNS = dyn(0xf08a52, 0xd9622b)        // lettre « m » du nom
     static let segNS = dyn(0xf08a52, 0xd9622b)          // morceaux posés à la main ; ceux d'un protagoniste prennent sa couleur (`Doc.color(of:)`)
     static let okNS = dyn(0x30d158, 0x276038)
     static let warnNS = dyn(0xff9f0a, 0x764b06)
     static let dangerNS = dyn(0xff453a, 0x9e2c1b)
     static let playheadNS = rgb(0xff453a)
-    static let sandNS = dyn(0x0a84ff, 0x0369a1)         // bouton principal « Exporter » (Flat Round : accent bleu)
-    static let onSandNS = rgb(0xffffff)
+    static let sandNS = dyn(0xE8A257, 0x8A5316)         // bouton principal « Exporter » (Flat Round : accent ambre)
+    static let onSandNS = dyn(0x1C1408, 0xffffff)
     static let mediaNS = rgb(0x0c0c0e)
     /// Survol et sélection sans encadré (Socle) : voile neutre posé sur le fond de repos, jamais de contour ni de bleu.
     static let surfaceHover = Color(nsColor: dyn(0xf5f5f7, 0x2b2619)).opacity(0.07)

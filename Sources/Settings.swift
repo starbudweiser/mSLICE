@@ -64,7 +64,7 @@ struct SettingsView: View {
     @AppStorage("trashAfter") private var trashAfter = false
     @AppStorage("autoUpdate") private var autoUpdate = true
     @AppStorage("refs.auto") private var refsAuto = true
-    @State private var cleanMode = CleanVoice.chosen == .strong ? 1 : 0
+    @State private var cleanMode = CleanVoice.chosen == .high ? 2 : CleanVoice.chosen == .strong ? 1 : 0
     @State private var refsTick = 0              // relance l'affichage de la bibliothèque après une purge
     @State private var finderOn: Bool? = nil          // inconnu tant que la vérification en tâche de fond n'est pas terminée
     @State private var page = SettingsPage.initial
@@ -246,7 +246,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var recognitionPage: some View {
         SectionTitle(L.t("reco.models")).padding(.bottom, 6)
-        ForEach(ModelCatalog.all.filter(\.available)) { modelCard($0) }
+        ForEach(ModelCatalog.all.filter { $0.available && $0.id != "melband" }) { modelCard($0) }
         note(L.t("reco.local")).padding(.horizontal, 2).padding(.bottom, 16)
         let lib = ReferenceLibrary.shared, names = Array(Set(lib.all.map(\.name))).sorted()
         section(L.t("refs.title")) {
@@ -269,7 +269,7 @@ struct SettingsView: View {
     private func modelCard(_ spec: ModelSpec) -> some View {
         let st = store.state(spec)
         return HStack(spacing: 12) {
-            Image(systemName: spec.id == "characters" ? "person" : spec.id == "voices" ? "waveform" : "text.line.first.and.arrowtriangle.forward")
+            Image(systemName: spec.id == "characters" ? "person" : spec.id == "voices" ? "waveform" : spec.id == "melband" ? "waveform.badge.mic" : "text.line.first.and.arrowtriangle.forward")
                 .font(.system(size: 16)).frame(width: 36, height: 36).background(Theme.ctl, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(L.t("model.\(spec.id)")).font(.ui(size: 13, weight: .semibold))
@@ -301,9 +301,10 @@ struct SettingsView: View {
     @ViewBuilder private var voicePage: some View {
         section(L.t("settings.quality")) {
             row(L.t("settings.process"), L.t("settings.process.hint"), last: true, wide: true) {
-                picker([(0, L.t("clean.natural")), (1, L.t("clean.strong"))], Binding(get: { cleanMode }, set: { cleanMode = $0; CleanVoice.choose($0 == 1 ? .strong : .natural); model.cleanModeChanged() }))
+                picker([(0, L.t("clean.natural")), (1, L.t("clean.strong")), (2, L.t("clean.high"))], Binding(get: { cleanMode }, set: { cleanMode = $0; CleanVoice.choose($0 == 2 ? .high : $0 == 1 ? .strong : .natural); model.cleanModeChanged() }))
             }
         }
+        section(L.t("model.melband")) { modelCard(ModelCatalog.melband) }
     }
 
     // MARK: Assistant
