@@ -137,7 +137,7 @@ enum FacePass {
         let orient = VideoPass.orientation(transform)
         let ctx = CIContext(options: [.cacheIntermediates: false])
         let records = Records()
-        let queue = DispatchQueue(label: "fr.stephan.mslice.faces", qos: .utility, attributes: .concurrent)
+        let queue = DispatchQueue(label: "fr.stephan.mslice.faces", qos: .userInitiated, attributes: .concurrent)
         let slots = DispatchSemaphore(value: max(pending, 1))
         let group = DispatchGroup()
         var nextSample = 0, lastPTS = 0.0

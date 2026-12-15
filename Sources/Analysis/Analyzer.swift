@@ -57,7 +57,7 @@ actor AnalysisSlot {
 func onThread<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
     await withCheckedContinuation { c in
         let t = Thread { c.resume(returning: work()) }
-        t.qualityOfService = .utility; t.stackSize = 4 << 20; t.start()
+        t.qualityOfService = .userInitiated; t.stackSize = 4 << 20; t.start()
     }
 }
 
@@ -249,7 +249,7 @@ enum VideoPass {
         let detector = CutDetector(); detector.keepScores = debug != nil
         let step = Analyzer.sceneStep
         let results = ClassifyResults()
-        let queue = DispatchQueue(label: "fr.stephan.mslice.vision", qos: .utility, attributes: .concurrent)
+        let queue = DispatchQueue(label: "fr.stephan.mslice.vision", qos: .userInitiated, attributes: .concurrent)
         let slots = DispatchSemaphore(value: 3)             // au plus trois images en attente : mémoire bornée
         let group = DispatchGroup()
         var nextSample = 0, lastPTS = 0.0

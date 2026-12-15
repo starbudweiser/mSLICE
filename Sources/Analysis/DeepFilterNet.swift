@@ -235,3 +235,65 @@ final class DeepFilterNet {
         return out
     }
 }
+
+// MARK: Longs fichiers
+
+extension DeepFilterNet {
+    /// Au-delà de quatre minutes, le son est débruité en plusieurs tranches à la fois, chacune avec son propre réseau, précédée de 10 s d'élan (la
+    /// normalisation et la mémoire du réseau doivent se remettre en régime) et suivie de 0,5 s de marge ; les tranches sont ensuite recousues. `work` : dossier de travail.
+    static func runSliced(input: URL, output: URL, work: URL, job: AnalysisJob, progress: @escaping @Sendable (Double) -> Void) -> Bool {
+        guard let file = try? AVAudioFile(forReading: input) else { return false }
+        let total = Int(file.length), rate = Int(sr)
+        let n = total < rate * 240 ? 1 : min(4, max(1, ProcessInfo.processInfo.activeProcessorCount / 3))
+        if n == 1 { return DeepFilterNet()?.run(input: input, output: output, job: job, progress: progress) ?? false }
+        let size = total / n / H * H, lead = rate * 10, tail = rate / 2          // multiples du pas d'analyse : même grille qu'un calcul d'un seul tenant
+        guard let fmt = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sr, channels: 1, interleaved: false),
+              let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: 1 << 16) else { return false }
+        let pcm: [String: Any] = [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: sr, AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false]
+        /// Recopie `count` échantillons à partir de `from` à la suite de `into`.
+        func copy(_ source: AVAudioFile, from: Int, count: Int, into: AVAudioFile) -> Bool {
+            source.framePosition = AVAudioFramePosition(from)
+            var left = count
+            while left > 0 {
+                buf.frameLength = 0
+                do { try source.read(into: buf, frameCount: AVAudioFrameCount(min(left, Int(buf.frameCapacity)))); if buf.frameLength == 0 { break }; try into.write(from: buf) } catch { return false }
+                left -= Int(buf.frameLength)
+            }
+            return true
+        }
+        var parts: [(input: URL, output: URL, skip: Int, keep: Int)] = []
+        for i in 0 ..< n {
+            let start = i * size, end = i == n - 1 ? total : (i + 1) * size
+            let from = max(start - lead, 0), to = min(end + tail, total)
+            let a = work.appendingPathComponent("part\(i).wav"), b = work.appendingPathComponent("part\(i).out.wav")
+            guard let w = try? AVAudioFile(forWriting: a, settings: pcm, commonFormat: .pcmFormatFloat32, interleaved: false), copy(file, from: from, count: to - from, into: w) else { return false }
+            parts.append((a, b, start - from, end - start))
+        }
+        let state = SliceState(n)
+        let jobs = parts
+        DispatchQueue.concurrentPerform(iterations: n) { i in
+            let p = jobs[i]
+            if let net = DeepFilterNet(), net.run(input: p.input, output: p.output, job: job, progress: { progress(state.set(i, $0) * 0.98) }) { return }
+            state.fail()
+        }
+        if state.failed || job.cancelled { return false }
+        try? FileManager.default.removeItem(at: output)
+        guard let out = try? AVAudioFile(forWriting: output, settings: pcm, commonFormat: .pcmFormatFloat32, interleaved: false) else { return false }
+        for p in parts {
+            guard let r = try? AVAudioFile(forReading: p.output), copy(r, from: p.skip, count: p.keep, into: out) else { return false }
+            try? FileManager.default.removeItem(at: p.input); try? FileManager.default.removeItem(at: p.output)
+        }
+        progress(1)
+        return true
+    }
+}
+
+/// Avancement moyen des tranches traitées en parallèle, et échec de l'une d'elles.
+private final class SliceState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done: [Double], broken = false
+    init(_ n: Int) { done = [Double](repeating: 0, count: n) }
+    func set(_ i: Int, _ x: Double) -> Double { lock.lock(); defer { lock.unlock() }; done[i] = x; return done.reduce(0, +) / Double(done.count) }
+    func fail() { lock.lock(); broken = true; lock.unlock() }
+    var failed: Bool { lock.lock(); defer { lock.unlock() }; return broken }
+}

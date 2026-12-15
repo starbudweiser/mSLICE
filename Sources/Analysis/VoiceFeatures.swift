@@ -95,13 +95,31 @@ final class VoiceEmbedder: @unchecked Sendable {
         model = m; input = i; output = o
     }
 
-    /// Empreinte normalisée (norme 1) de 24 240 échantillons ; nil si le modèle échoue.
-    func embed(_ samples: UnsafeBufferPointer<Float>) -> [Float]? {
-        guard let f = VoiceFeatures.fbank(samples), let arr = try? MLMultiArray(shape: [1, NSNumber(value: VoiceFeatures.frames), NSNumber(value: VoiceFeatures.bins)], dataType: .float32) else { return nil }
-        f.withUnsafeBufferPointer { src in arr.dataPointer.copyMemory(from: src.baseAddress!, byteCount: src.count * 4) }
-        lock.lock(); defer { lock.unlock() }
-        guard let out = try? model.prediction(from: MLDictionaryFeatureProvider(dictionary: [input: MLFeatureValue(multiArray: arr)])),
-              let r = out.featureValue(for: output)?.multiArrayValue, r.count == Self.dim else { return nil }
+    /// Plusieurs fenêtres à la fois : les caractéristiques sont calculées sur tous les cœurs, puis le moteur neuronal reçoit le lot en une fois.
+    func embed(batch: [[Float]]) -> [[Float]?] {
+        let n = batch.count
+        var arrays = [MLMultiArray?](repeating: nil, count: n)
+        arrays.withUnsafeMutableBufferPointer { slot in
+            nonisolated(unsafe) let slot = slot
+            DispatchQueue.concurrentPerform(iterations: n) { i in
+                guard let f = batch[i].withUnsafeBufferPointer({ VoiceFeatures.fbank($0) }),
+                      let a = try? MLMultiArray(shape: [1, NSNumber(value: VoiceFeatures.frames), NSNumber(value: VoiceFeatures.bins)], dataType: .float32) else { return }
+                f.withUnsafeBufferPointer { src in a.dataPointer.copyMemory(from: src.baseAddress!, byteCount: src.count * 4) }
+                slot[i] = a
+            }
+        }
+        let ready = arrays.enumerated().compactMap { i, a in a.map { (i, $0) } }
+        var out = [[Float]?](repeating: nil, count: n)
+        let providers = ready.compactMap { try? MLDictionaryFeatureProvider(dictionary: [input: MLFeatureValue(multiArray: $0.1)]) }
+        guard providers.count == ready.count else { return out }
+        lock.lock(); let results = try? model.predictions(fromBatch: MLArrayBatchProvider(array: providers)); lock.unlock()
+        guard let results, results.count == ready.count else { return out }
+        for (k, item) in ready.enumerated() { out[item.0] = normalized(results.features(at: k).featureValue(for: output)?.multiArrayValue) }
+        return out
+    }
+
+    private func normalized(_ r: MLMultiArray?) -> [Float]? {
+        guard let r, r.count == Self.dim else { return nil }
         var v = [Float](repeating: 0, count: Self.dim)
         var s: Float = 0
         for i in 0 ..< Self.dim { let x = r[i].floatValue; v[i] = x; s += x * x }
@@ -109,5 +127,13 @@ final class VoiceEmbedder: @unchecked Sendable {
         let inv = 1 / s.squareRoot()
         for i in 0 ..< Self.dim { v[i] *= inv }
         return v
+    }
+
+    /// Empreinte normalisée (norme 1) de 24 240 échantillons ; nil si le modèle échoue.
+    func embed(_ samples: UnsafeBufferPointer<Float>) -> [Float]? {
+        guard let f = VoiceFeatures.fbank(samples), let arr = try? MLMultiArray(shape: [1, NSNumber(value: VoiceFeatures.frames), NSNumber(value: VoiceFeatures.bins)], dataType: .float32) else { return nil }
+        f.withUnsafeBufferPointer { src in arr.dataPointer.copyMemory(from: src.baseAddress!, byteCount: src.count * 4) }
+        lock.lock(); defer { lock.unlock() }
+        return normalized((try? model.prediction(from: MLDictionaryFeatureProvider(dictionary: [input: MLFeatureValue(multiArray: arr)])))?.featureValue(for: output)?.multiArrayValue)
     }
 }

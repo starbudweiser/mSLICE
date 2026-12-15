@@ -13,6 +13,10 @@ enum FaceClustering {
     static let trackSimilarity: Float = 0.25         // et similarité minimale de leurs empreintes (garde-fou contre une permutation)
     static let minFaces = 4                          // un personnage apparaît sur au moins 4 images échantillonnées
     static let maxClusters = 3000                    // plafond de la matrice de similarités (36 Mo)
+    // Seconde passe, sur les centres des groupes (mesuré sur une vidéo de 47 min : une même personne coupée en plusieurs groupes à 0,48 – 0,82,
+    // deux personnes différentes jamais au-dessus de 0,32).
+    static let sameCentre: Float = 0.45
+    static let sharedFrames = 0.15                   // images communes tolérées (photomontage, écran partagé) avant de refuser une réunion
 
     // MARK: Suivis
 
@@ -157,7 +161,78 @@ enum FaceClustering {
             for i in k.faces { group[i] = next }
             next += 1
         }
-        return group
+        return refine(f, group)
+    }
+
+    /// La liaison moyenne est stricte : une personne filmée de face, de profil et en noir et blanc y forme plusieurs groupes, et un profil peut tomber
+    /// chez un autre. On compare alors les centres des groupes : chaque suivi rejoint le groupe nettement plus proche, puis les groupes de même centre
+    /// sont réunis.
+    private static func refine(_ f: FaceIndex, _ input: [Int32]) -> [Int32] {
+        var group = input
+        let dim = FaceIndex.dim
+        func add(_ a: inout [Float], _ b: [Float], _ sign: Float = 1) { var s = sign; vDSP_vsma(b, 1, &s, a, 1, &a, 1, vDSP_Length(dim)) }
+        func cosine(_ a: [Float], _ b: [Float]) -> Float {
+            var d: Float = 0, na: Float = 0, nb: Float = 0
+            vDSP_dotpr(a, 1, b, 1, &d, vDSP_Length(dim)); vDSP_svesq(a, 1, &na, vDSP_Length(dim)); vDSP_svesq(b, 1, &nb, vDSP_Length(dim))
+            return na > 1e-9 && nb > 1e-9 ? d / (na * nb).squareRoot() : -1
+        }
+        var tracks: [Int32: [Int]] = [:]
+        for i in 0 ..< f.count { tracks[f.track[i], default: []].append(i) }
+        var sum: [Int32: [Float]] = [:], size: [Int32: Int] = [:], frames: [Int32: [Int32: Int]] = [:]       // image → nombre de visages du groupe
+        for i in 0 ..< f.count where group[i] >= 0 {
+            add(&sum[group[i], default: [Float](repeating: 0, count: dim)], f.vector(i))
+            size[group[i], default: 0] += 1; frames[group[i], default: [:]][frameKey(f, i), default: 0] += 1
+        }
+        guard sum.count > 0, sum.count <= 400 else { return input }
+        let order = tracks.keys.sorted()
+        for _ in 0 ..< 3 {
+            var moved = false
+            for key in order {
+                let idx = tracks[key]!, current = group[idx[0]]
+                var own = [Float](repeating: 0, count: dim)
+                for i in idx { add(&own, f.vector(i)) }
+                let keys = idx.map { frameKey(f, $0) }
+                var best: Int32 = -1, bestS: Float = -1, currentS: Float = -1
+                for g in sum.keys.sorted() {
+                    var centre = sum[g]!
+                    if g == current { add(&centre, own, -1) }
+                    let s = cosine(own, centre)
+                    if g == current { currentS = s }
+                    else if s > bestS, keys.allSatisfy({ frames[g]?[$0] == nil }) { best = g; bestS = s }
+                }
+                guard best >= 0, bestS >= sameCentre, bestS > currentS + 0.10 else { continue }
+                if current >= 0 {
+                    add(&sum[current]!, own, -1); size[current]! -= idx.count
+                    for k in keys { if let c = frames[current]?[k] { frames[current]![k] = c > 1 ? c - 1 : nil } }
+                    if size[current]! <= 0 { sum[current] = nil; size[current] = nil; frames[current] = nil }
+                }
+                add(&sum[best]!, own); size[best]! += idx.count
+                for k in keys { frames[best]![k, default: 0] += 1 }
+                for i in idx { group[i] = best }
+                moved = true
+            }
+            if !moved { break }
+        }
+        while true {
+            let ids = sum.keys.sorted()
+            var pair: (a: Int32, b: Int32, s: Float)?
+            for (n, a) in ids.enumerated() { for b in ids[(n + 1)...] {
+                let s = cosine(sum[a]!, sum[b]!)
+                guard s >= sameCentre, s > (pair?.s ?? -1) else { continue }
+                let fa = frames[a]!, fb = frames[b]!
+                let shared = fa.keys.reduce(0) { $0 + (fb[$1] == nil ? 0 : 1) }
+                if Double(shared) <= sharedFrames * Double(min(fa.count, fb.count)) { pair = (a, b, s) }
+            } }
+            guard let p = pair else { break }
+            add(&sum[p.a]!, sum[p.b]!); size[p.a]! += size[p.b]!
+            frames[p.a]!.merge(frames[p.b]!, uniquingKeysWith: +)
+            sum[p.b] = nil; size[p.b] = nil; frames[p.b] = nil
+            for i in 0 ..< f.count where group[i] == p.b { group[i] = p.a }
+        }
+        // renumérotés du plus grand au plus petit ; les groupes devenus trop petits ne sont plus des personnages
+        var number: [Int32: Int32] = [:]
+        for g in size.keys.filter({ size[$0]! >= minFaces }).sorted(by: { (size[$0]!, $1) > (size[$1]!, $0) }) { number[g] = Int32(number.count) }
+        return group.map { $0 >= 0 ? (number[$0] ?? -1) : -1 }
     }
 
     /// Paires de personnages qui se ressemblent assez pour être la même personne (liaison moyenne entre leurs visages) sans jamais être à l'écran en même temps :

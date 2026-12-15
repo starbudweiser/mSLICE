@@ -33,6 +33,11 @@ enum VoicePass {
         var origin: Double?
         var records: [Record] = []
         var total = 0
+        var pending: [(t: Float, samples: [Float])] = []
+        func flush() {
+            for (p, v) in zip(pending, embedder.embed(batch: pending.map(\.samples))) { if let v { records.append(Record(t: p.t, vec: v)) } }
+            pending.removeAll(keepingCapacity: true)
+        }
         while let sb = out.copyNextSampleBuffer() {
             if job.cancelled { reader.cancelReading(); return nil }
             AnalysisGate.shared.wait(job)
@@ -45,15 +50,16 @@ enum VoicePass {
             total += n
             while base + buf.count >= next + win {
                 let t = Double(next) / VoiceFeatures.rate + (origin ?? 0)
-                if records.count < maxWindows, keep(t0: Double(next) / VoiceFeatures.rate, speech: speech, grid: grid, samples: buf, from: next - base, count: win),
-                   let v = buf.withUnsafeBufferPointer({ embedder.embed(UnsafeBufferPointer(rebasing: $0[(next - base) ..< (next - base + win)])) }) {
-                    records.append(Record(t: Float(t), vec: v))
+                if records.count < maxWindows, keep(t0: Double(next) / VoiceFeatures.rate, speech: speech, grid: grid, samples: buf, from: next - base, count: win) {
+                    pending.append((Float(t), Array(buf[(next - base) ..< (next - base + win)])))
+                    if pending.count == 64 { flush() }
                 }
                 next += hopS
             }
             if next > base { let drop = min(next - base, buf.count); buf.removeFirst(drop); base += drop }
             state.update { $0.images = min((Double(total) / VoiceFeatures.rate) / max(duration, 0.1), 1); $0.paused = AnalysisGate.shared.paused }
         }
+        flush()
         if reader.status == .failed, total == 0 { return nil }
         state.update(force: true) { $0.images = 1 }
         return records

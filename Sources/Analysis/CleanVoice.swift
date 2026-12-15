@@ -65,7 +65,7 @@ enum CleanVoice {
         var final = source
         if let dfn {
             let clean = work.appendingPathComponent("clean.wav"), base = 0.05 + isoShare
-            let ok = await onThread { dfn.run(input: source, output: clean, job: job, progress: { progress(base + (0.90 - base) * $0) }) }
+            let ok = await onThread { DeepFilterNet.runSliced(input: source, output: clean, work: work, job: job, progress: { progress(base + (0.90 - base) * $0) }) }
             if job.cancelled { return false }
             if ok { final = clean }                                         // sinon : la voix isolée par macOS reste la piste
             else if natural { return false }

@@ -207,6 +207,9 @@ enum VoiceClustering {
     static let linkSimilarity: Float = 0.30
     static let minSeconds = 4.0
     static let maxBlocks = 3000
+    /// Le seuil adaptatif ne vaut que pour les extraits courts : sur un long fichier, des milliers de réunions laissent toujours un « écart » quelque
+    /// part, et un écart infime déplaçait le seuil (318 voix au lieu de 17 sur une vidéo de 47 min, d'un calcul à l'autre).
+    static let gapBlocks = 400
 
     private struct Block { var windows: [Int]; var sum: [Float]; var alive = true }
 
@@ -229,9 +232,11 @@ enum VoiceClustering {
         // Seuil adaptatif : on regarde toutes les fusions jusqu'à un plancher bas ; s'il y a un VRAI écart entre les voix déjà regroupées et celles qui ne le sont pas
         // (voix très distinctes), on coupe dans l'écart ; sinon (voix naturelles, sans coupure nette) on garde le seuil habituel.
         var tau = threshold
-        var probe = blocks
-        let merges = link(&probe, threshold: 0.25)
-        if let t = gapThreshold(merges, floor: threshold, ceiling: 0.6) { tau = t }
+        if blocks.count <= gapBlocks {
+            var probe = blocks
+            let merges = link(&probe, threshold: 0.25)
+            if let t = gapThreshold(merges, floor: threshold, ceiling: 0.6) { tau = t }
+        }
         link(&blocks, threshold: tau)
         for r in rest {
             var best: Float = -2, bi = -1

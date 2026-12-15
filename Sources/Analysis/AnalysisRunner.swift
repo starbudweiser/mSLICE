@@ -66,7 +66,7 @@ enum AnalysisRunner {
             let p = Process(); p.executableURL = helper; p.arguments = arguments
             let inp = Pipe(), out = Pipe()
             p.standardInput = inp; p.standardOutput = out; p.standardError = FileHandle.nullDevice
-            p.qualityOfService = .utility
+            p.qualityOfService = .userInitiated          // l'utilisateur attend le résultat ; pause pendant la lecture et l'export
             out.fileHandleForReading.readabilityHandler = { h in
                 let d = h.availableData; if d.isEmpty { return }
                 child.lock.lock(); child.buffer.append(d)
