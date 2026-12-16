@@ -507,7 +507,7 @@ enum Agent {
         var fresh = false
         var v = VoiceStore.load(i)
         if v == nil {
-            guard ModelFiles.isInstalled(ModelCatalog.voices) else {
+            guard await Task.detached(operation: { ModelLocate.locate(ModelCatalog.voices) }).value else {
                 return ["status": "model_not_installed", "hint": "Ask the user to install the optional voices model in mSLICE's Find tab (Voices card). The agent cannot download it."]
             }
             if let host, host.segments(of: i.url) != nil { v = await host.recognizeVoices(i.url) }
@@ -546,7 +546,7 @@ enum Agent {
         var fresh = false
         var faces = FaceStore.load(i)
         if faces == nil {
-            guard ModelFiles.isInstalled(ModelCatalog.characters) else {
+            guard await Task.detached(operation: { ModelLocate.locate(ModelCatalog.characters) }).value else {
                 return ["status": "model_not_installed", "hint": "Ask the user to install the optional characters model in mSLICE's Find tab (Characters card). The agent cannot download it."]
             }
             if let host, host.segments(of: i.url) != nil { faces = await host.recognize(i.url) }

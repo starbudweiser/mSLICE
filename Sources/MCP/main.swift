@@ -17,6 +17,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--dialogues"), CommandLine.argu
 }
 
 signal(SIGPIPE, SIG_IGN)
+Task.detached(priority: .utility) { ModelLocate.locateAll() }       // modèles déjà présents sur le Mac
 setvbuf(stdout, nil, _IOLBF, 0)
 
 func send(_ m: [String: Any]) {

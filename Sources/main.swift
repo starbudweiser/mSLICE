@@ -74,6 +74,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--melband-run"), CommandLine.ar
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("mb-test-\(UUID().uuidString.prefix(6))")
         try? FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: work) }
+        ModelLocate.locate(ModelCatalog.melband)
         let t0 = Date(); let ok = await MelBand.run(input: a, output: b, work: work, job: AnalysisJob(), progress: { p in FileHandle.standardError.write(Data(String(format: "\r%3d %%", Int(p * 100)).utf8)) })
         print(ok ? "\nOK : \(String(format: "%.1f", Date().timeIntervalSince(t0))) s" : "\nÉCHEC"); exit(ok ? 0 : 1)
     }

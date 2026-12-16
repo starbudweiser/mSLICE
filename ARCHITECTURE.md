@@ -115,6 +115,9 @@ Réserve d'images : 3 % de la RAM, 400 Mo au plus, libérée après 12 s sans de
   avec accord, HTTPS seulement, taille plafonnée, empreinte SHA-256 de l'archive vérifiée) : l'archive est inspectée avant extraction (aucun chemin absolu ni « .. », taille décompressée plafonnée), décompressée dans un dossier de travail
   (aucun lien symbolique toléré), le `.mlpackage` est compilé (`MLModel.compileModel`), seuls le `.mlmodelc`, la licence et la notice sont gardés, et l'empreinte de l'arbre compilé est notée au manifeste puis **recalculée avant chaque
   chargement** (`ModelFiles.verified`) : un modèle remplacé ou altéré n'est jamais chargé.
+- **Un seul exemplaire par Mac** (`ModelLocate`, tous les modèles) : avant tout téléchargement, le modèle est cherché dans le dossier choisi dans les réglages, les dossiers centraux (`~/Modèles IA`, « AI Models »…), les dossiers de mSLICE et de mSOUND et les caches d'outils, puis
+  reconnu par son contenu (taille, SHA-256 des poids, empreinte du modèle compilé ; pour Mel-Band RoFormer, chaque fichier du `.mlpackage` et `bands.json`). Un téléchargement va dans le dossier partagé s'il existe (`MelBandRoformer-3/`, `AuraFace-1/`, `CAMPPlus-1/`, paquet conservé), sinon dans
+  le dossier de l'appli. Hors de son dossier, l'appli ne supprime et n'écrase rien. Les modèles reconnus sont notés dans `models/found.json`.
 - **Reconnaissance** (`FaceAnalyzer`, dans `mslice-mcp --faces <fichier>`, même protocole que `--analyze` : progression JSON, cancel / pause / resume, arrêt si l'appli disparaît) : une passe de décodage matériel (jusqu'à 1 920 px), une
   image par seconde, `VNDetectFaceLandmarksRequest` → 5 points → alignement par similitude sur le gabarit ArcFace → 112 × 112 → modèle (moteur neuronal) → empreinte de 512 valeurs normalisées. Mémoire bornée (deux images en attente),
   qualité de service « utilitaire », pause pendant la lecture et l'export. Le modèle est libéré avec le processus.

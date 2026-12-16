@@ -22,11 +22,11 @@ enum MelBand {
     /// Charge le modèle après avoir recalculé son empreinte (un fichier remplacé ou corrompu n'est jamais chargé) ; `bands.json` est contrôlé aussi.
     private static func load() throws -> (MLModel, Bands) {
         guard ModelFiles.verified(spec) else { throw ModelRejected(errorDescription: "model") }
-        let bands = try JSONDecoder().decode(Bands.self, from: Data(contentsOf: ModelFiles.folder(spec).appendingPathComponent("bands.json")))
+        let bands = try JSONDecoder().decode(Bands.self, from: Data(contentsOf: ModelFiles.bands(spec)))
         guard bands.bandsPerFreq.count == bins, bands.freqIndices.count == 3958, bands.freqIndices.allSatisfy({ $0 >= 0 && $0 < bins * 2 }) else { throw ModelRejected(errorDescription: "bands") }
         let config = MLModelConfiguration()
         config.computeUnits = .cpuAndGPU
-        return (try MLModel(contentsOf: ModelFiles.compiled(spec), configuration: config), bands)
+        return (try MLModel(contentsOf: ModelFiles.active(spec), configuration: config), bands)
     }
 
     /// `input` : WAV quelconque ; `output` : WAV mono 48 kHz, même durée. Vrai si le fichier est en place. Annulable.

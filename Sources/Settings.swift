@@ -248,6 +248,7 @@ struct SettingsView: View {
         SectionTitle(L.t("reco.models")).padding(.bottom, 6)
         ForEach(ModelCatalog.all.filter { $0.available && $0.id != "melband" }) { modelCard($0) }
         note(L.t("reco.local")).padding(.horizontal, 2).padding(.bottom, 16)
+        modelsFolder
         let lib = ReferenceLibrary.shared, names = Array(Set(lib.all.map(\.name))).sorted()
         section(L.t("refs.title")) {
             row(L.t("refs.auto"), L.t("reco.names")) { FlatSwitch(isOn: $refsAuto) }
@@ -275,6 +276,7 @@ struct SettingsView: View {
                 Text(L.t("model.\(spec.id)")).font(.ui(size: 13, weight: .semibold))
                 note(L.t("model.\(spec.id).desc"))
                 Text("\(spec.sizeMB) Mo   \(spec.license)").font(.ui(size: 11)).foregroundStyle(Theme.text2)
+                if let dir = ModelFiles.external(spec) { note(L.t("models.reused", (dir.path as NSString).abbreviatingWithTildeInPath)) }
                 if case .failed(let e) = st { Text(L.t("find.chars.failed", e)).font(.ui(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 8)
@@ -282,7 +284,11 @@ struct SettingsView: View {
                 switch st {
                 case .installed:
                     state(L.t("find.chars.installed"))
-                    button(L.t("find.chars.remove")) { store.remove(spec) }
+                    if let dir = ModelFiles.external(spec) {
+                        button(L.t("models.show")) { NSWorkspace.shared.activateFileViewerSelecting([dir]) }.help(dir.path)
+                    } else {
+                        button(L.t("find.chars.remove")) { store.remove(spec) }
+                    }
                 case .downloading(let p):
                     Text(L.t("find.chars.downloading", Int(p * 100))).font(.ui(size: 11.5).monospacedDigit()).foregroundStyle(Theme.text2)
                     button(L.t("common.cancel")) { store.cancel(spec) }
@@ -305,6 +311,28 @@ struct SettingsView: View {
             }
         }
         section(L.t("model.melband")) { modelCard(ModelCatalog.melband) }
+        modelsFolder
+    }
+
+    // MARK: Dossier des modèles
+
+    private var modelsFolder: some View {
+        let shown = ModelLocate.sharedDir ?? ModelFiles.dir
+        return section(L.t("models.folder")) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text((shown.path as NSString).abbreviatingWithTildeInPath).font(.ui(size: 12.5, weight: .semibold)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                note(L.t("models.folder.hint"))
+                HStack(spacing: 8) {
+                    Spacer(minLength: 0)
+                    if ModelLocate.chosenDir != nil { button(L.t("models.folder.auto")) { store.setFolder(nil) } }
+                    button(L.t("models.show")) { NSWorkspace.shared.activateFileViewerSelecting([shown]) }
+                    button(L.t("models.folder.choose")) {
+                        let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = false; p.canCreateDirectories = true; p.directoryURL = shown
+                        if p.runModal() == .OK, let u = p.url { store.setFolder(u) }
+                    }
+                }
+            }.padding(.vertical, 8)
+        }.onAppear { store.rescan() }
     }
 
     // MARK: Assistant

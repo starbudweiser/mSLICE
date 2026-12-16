@@ -47,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = AppModel.shared
         if let t = arg("--theme"), let a = Appearance(rawValue: t) { a.apply() }
         buildMenu()
+        ModelStore.shared.rescan()                      // modèles déjà présents sur le Mac
         AgentServer.shared.start()                      // prise locale pour les agents (inactive tant que « Autoriser un agent » n'est pas coché)
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in MainActor.assumeIsolated {
             if let s = InterfaceZoom.shortcut(e) { Look.shared.step(s); return nil }

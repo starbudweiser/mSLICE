@@ -390,7 +390,11 @@ private struct CharactersCard: View {
     private func note(_ s: String) -> some View { Text(s).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
 
     private var installedRow: some View {
-        HStack { Tag(text: L.t("find.chars.installed"), kind: .ok, symbol: "checkmark"); Spacer(); Button(L.t("find.chars.remove")) { store.remove(spec) }.buttonStyle(FlatButton(height: 26)) }
+        HStack {
+            Tag(text: L.t("find.chars.installed"), kind: .ok, symbol: "checkmark"); Spacer()
+            if let dir = ModelFiles.external(spec) { Button(L.t("models.show")) { NSWorkspace.shared.activateFileViewerSelecting([dir]) }.buttonStyle(FlatButton(height: 26)).help(dir.path) }
+            else { Button(L.t("find.chars.remove")) { store.remove(spec) }.buttonStyle(FlatButton(height: 26)) }
+        }
     }
 
     private var running: some View {
@@ -458,7 +462,11 @@ private struct VoicesCard: View {
 
     private func note(_ s: String) -> some View { Text(s).font(.ui(size: 11.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true) }
     private var installedRow: some View {
-        HStack { Tag(text: L.t("find.chars.installed"), kind: .ok, symbol: "checkmark"); Spacer(); Button(L.t("find.chars.remove")) { store.remove(spec) }.buttonStyle(FlatButton(height: 26)) }
+        HStack {
+            Tag(text: L.t("find.chars.installed"), kind: .ok, symbol: "checkmark"); Spacer()
+            if let dir = ModelFiles.external(spec) { Button(L.t("models.show")) { NSWorkspace.shared.activateFileViewerSelecting([dir]) }.buttonStyle(FlatButton(height: 26)).help(dir.path) }
+            else { Button(L.t("find.chars.remove")) { store.remove(spec) }.buttonStyle(FlatButton(height: 26)) }
+        }
     }
     private var running: some View {
         let p = find.voicesProgress

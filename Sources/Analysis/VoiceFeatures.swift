@@ -89,7 +89,7 @@ final class VoiceEmbedder: @unchecked Sendable {
     init?(spec: ModelSpec = ModelCatalog.voices) {
         guard ModelFiles.verified(spec) else { return nil }
         let cfg = MLModelConfiguration(); cfg.computeUnits = .cpuAndNeuralEngine
-        guard let m = try? MLModel(contentsOf: ModelFiles.compiled(spec), configuration: cfg),
+        guard let m = try? MLModel(contentsOf: ModelFiles.active(spec), configuration: cfg),
               let i = m.modelDescription.inputDescriptionsByName.first(where: { $0.value.type == .multiArray })?.key,
               let o = m.modelDescription.outputDescriptionsByName.first(where: { $0.value.type == .multiArray })?.key else { return nil }
         model = m; input = i; output = o

@@ -22,8 +22,28 @@ final class ModelStore: ObservableObject {
     private var tasks: [String: Task<Void, Never>] = [:]
 
     func state(_ spec: ModelSpec) -> State {
-        if let s = states[spec.id] { if case .installed = s, !ModelFiles.isInstalled(spec) { return .notInstalled }; return s }
+        if let s = states[spec.id] {
+            if case .downloading = s { return s }
+            if ModelFiles.isInstalled(spec) { return .installed }
+            if case .installed = s { return .notInstalled }
+            return s
+        }
         return ModelFiles.isInstalled(spec) ? .installed : .notInstalled
+    }
+
+    /// Cherche les modèles déjà présents sur le Mac, puis rafraîchit l'interface.
+    func rescan() {
+        Task { [weak self] in
+            await Task.detached(priority: .utility) { ModelLocate.locateAll() }.value
+            self?.objectWillChange.send()
+        }
+    }
+
+    /// Dossier de modèles choisi dans les réglages (`nil` : détection automatique).
+    func setFolder(_ url: URL?) {
+        if let url { UserDefaults.standard.set(url.path, forKey: ModelLocate.folderKey) } else { UserDefaults.standard.removeObject(forKey: ModelLocate.folderKey) }
+        objectWillChange.send()
+        rescan()
     }
 
     func install(_ spec: ModelSpec) {
@@ -31,6 +51,11 @@ final class ModelStore: ObservableObject {
         states[spec.id] = .downloading(0)
         let id = spec.id, expected = Int64(spec.sizeMB) * 1_048_576
         tasks[id] = Task { [weak self] in
+            // avant tout téléchargement : le modèle est peut-être déjà sur le Mac
+            if await Task.detached(operation: { ModelLocate.locate(spec) }).value, let self {
+                self.tasks[id] = nil; self.states[id] = .installed; return
+            }
+            if Task.isCancelled { self?.tasks[id] = nil; self?.states[id] = .notInstalled; return }
             let result = await Self.download(url, expected: expected, sha256: want, spec: spec) { p in Task { @MainActor in if case .downloading = self?.states[id] { self?.states[id] = .downloading(p) } } }
             guard let self else { return }
             self.tasks[id] = nil
@@ -45,7 +70,8 @@ final class ModelStore: ObservableObject {
 
     func remove(_ spec: ModelSpec) {
         tasks[spec.id]?.cancel()
-        try? FileManager.default.removeItem(at: ModelFiles.folder(spec))
+        try? FileManager.default.removeItem(at: ModelFiles.folder(spec))     // dossier propre seulement
+        ModelLocate.forget(spec)
         states[spec.id] = .notInstalled
     }
 
@@ -151,7 +177,7 @@ final class ModelStore: ObservableObject {
         do {
             temp = try await Fetcher(cap: expected * 3 / 2, progress: progress).start(url)
             guard let temp else { throw ModelRejected(errorDescription: "download") }
-            try await installFile(temp, spec: spec, sha256: want)
+            try await installFile(temp, spec: spec, sha256: want, shared: ModelLocate.shareTarget(spec))
             progress(1)
             return .success(())
         } catch { return .failure(error) }
@@ -159,12 +185,14 @@ final class ModelStore: ObservableObject {
 
     /// Installe un fichier déjà téléchargé : empreinte vérifiée d'abord, installation atomique (dossier de travail puis déplacement). Pour un fichier
     /// unique, `temp` est déplacé ; pour une archive Core ML, il est lu seulement (l'appelant le supprime).
-    nonisolated static func installFile(_ temp: URL, spec: ModelSpec, sha256 want: String) async throws {
+    /// `shared` : emplacement libre dans le dossier partagé (le paquet y est gardé, pour les autres applis).
+    nonisolated static func installFile(_ temp: URL, spec: ModelSpec, sha256 want: String, shared: URL? = nil) async throws {
         let fm = FileManager.default
         let folder = ModelFiles.folder(spec)
         let part = folder.appendingPathExtension("part")
         defer { try? fm.removeItem(at: part) }
         guard try ModelFiles.hash(of: temp) == want.lowercased() else { throw ModelRejected(errorDescription: "checksum") }
+        if let shared, spec.kind == .coreMLArchive { try await installShared(zip: temp, spec: spec, into: shared); return }
         try? fm.removeItem(at: part)
         try fm.createDirectory(at: part, withIntermediateDirectories: true)
         switch spec.kind {
@@ -178,5 +206,23 @@ final class ModelStore: ObservableObject {
         }
         try? fm.removeItem(at: folder)
         try fm.moveItem(at: part, to: folder)
+    }
+
+    /// Installation dans le dossier partagé : préparée dans le dossier propre, puis déplacée d'un bloc vers un emplacement qui n'existe pas encore.
+    nonisolated private static func installShared(zip: URL, spec: ModelSpec, into target: URL) async throws {
+        let fm = FileManager.default
+        let work = ModelFiles.folder(spec).appendingPathExtension("shared-part")
+        try? fm.removeItem(at: work)
+        defer { try? fm.removeItem(at: work) }
+        try extract(zip: zip, into: work)
+        let packages = try fm.contentsOfDirectory(atPath: work.path).filter { $0.hasSuffix(".mlpackage") }
+        guard packages.count == 1 else { throw ModelRejected(errorDescription: "package") }
+        let name = (packages[0] as NSString).deletingPathExtension + ".mlmodelc"
+        try await compile(work.appendingPathComponent(packages[0]), to: work.appendingPathComponent(name))
+        let tree = try ModelFiles.treeHash(of: work.appendingPathComponent(name))
+        try fm.moveItem(at: work, to: target)                               // échoue si l'emplacement existe : rien n'est écrasé
+        let bands = spec.pins?.bandsSHA == nil ? nil : target.appendingPathComponent("bands.json")
+        ModelLocate.remember(spec, folder: target, compiled: target.appendingPathComponent(name), bands: bands, tree: tree)
+        guard ModelFiles.isInstalled(spec) else { throw ModelRejected(errorDescription: "package") }
     }
 }
