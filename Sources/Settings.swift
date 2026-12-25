@@ -275,7 +275,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L.t("model.\(spec.id)")).font(.ui(size: 13, weight: .semibold))
                 note(L.t("model.\(spec.id).desc"))
-                Text("\(spec.sizeMB) Mo   \(spec.license)").font(.ui(size: 11)).foregroundStyle(Theme.text2)
+                Text("\(spec.sizeMB) \(L.t("unit.mb"))   \(spec.license)").font(.ui(size: 11)).foregroundStyle(Theme.text2)
                 if let dir = ModelFiles.external(spec) { note(L.t("models.reused", (dir.path as NSString).abbreviatingWithTildeInPath)) }
                 if case .failed(let e) = st { Text(L.t("find.chars.failed", e)).font(.ui(size: 11)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true) }
             }

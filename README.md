@@ -11,7 +11,7 @@ Beyond cutting, mSLICE can find things in your files. Everything runs on your Ma
 - Find spots scenes (fire, crowd, night, vehicles) and sounds (speech, music, laughter, gunfire) with the models built into macOS, then turns the passages into pieces. Criteria combine with AND and EXCEPT.
 - People recognises faces with an optional downloadable model, and voices with a second optional model. It links each voice to a face and keeps the moments when someone is on screen, speaks, or is alone in frame. You can export one file per person or everything merged, and remove the silences between takes.
 - Dialogues lists the lines of a film or an episode from subtitles inside the file, a subtitle file next to it, or macOS speech recognition. It matches each line to a voice using the line's own speech, learns from your corrections, and exports the lines as WAV plus SRT or sends them to mCASTING.
-- Voice only removes music and background noise (macOS voice isolation, then DeepFilterNet3), for listening and for export.
+- Voice only removes music and background noise, for listening and for export. The default quality uses the built-in DeepFilterNet3; Strong adds macOS voice isolation first, and High quality uses an optional downloadable model (Mel-Band RoFormer).
 - The reference library remembers the voices and faces you name or correct and recognises the same people in later videos. It stays on your Mac, you can switch it off, and you can clear it in Settings.
 - Open files come back at launch, with a history of previous files and a Purge button. A guided tour (Help menu) walks through the main steps.
 - An optional AI agent, in a chat panel or through an MCP server with 23 tools, can cut, merge, search and export on request. It only creates new files.
@@ -39,7 +39,7 @@ L'interface a trois onglets (**Couper**, **Personnes**, **Dialogues**) et une ic
 - **Formats** : tout ce que ffprobe sait lire en entrée (MOV, MP4, MKV, AVI, WebM, MXF, MTS, WAV, AIFF, MP3, AAC, FLAC, OGG, Opus…). En sortie : MP4, MOV, MKV, WebM, MP3, M4A, WAV, FLAC, AIFF, Opus, ou le conteneur d'origine.
 - **Recompression** (au choix) : H.264 / H.265 / ProRes en matériel (VideoToolbox), VP9 pour le WebM.
 - **Retirer les blancs** : un interrupteur resserre les morceaux sur la parole (environ 0,2 s de respiration gardée). Un curseur d'intensité (Doux … Serré) règle le seuil, le plus court silence coupé et la respiration ; les silences sont mesurés par rapport au bruit de fond de la vidéo. Aperçu hachuré en direct sur la timeline, « Appliquer aux morceaux », ⌘Z annule.
-- **Voix seules** : bouton haut-parleur du lecteur et case à l'export. L'isolation de voix de macOS puis DeepFilterNet3 (intégré, rien à télécharger) retirent la musique et les bruits ; la piste nettoyée est calculée une fois par fichier et gardée, image et son restent synchronisés.
+- **Voix seules** : bouton haut-parleur du lecteur et case à l'export. Trois qualités (Réglages ▸ Voix seules) : « Naturelle » (défaut, DeepFilterNet3 intégré), « Renforcée » (isolation de voix de macOS puis DeepFilterNet3) et « Haute qualité » (Mel-Band RoFormer, modèle optionnel à télécharger, ≈ 404 Mo, licence MIT) ; la piste nettoyée est calculée une fois par fichier et gardée, image et son restent synchronisés.
 - **Fichiers rouverts au lancement** : la liste des fichiers ouverts et le fichier courant reviennent à l'identique ; un historique des fichiers précédents (ceux qui existent encore) se rouvre d'un clic, avec un bouton **Purger**.
 - **Clic droit dans le Finder** : « Extraire des morceaux avec mSLICE… » et « Élaguer début et fin avec mSLICE… » (lot : retire X s au début et Y s à la fin de plusieurs fichiers, ou les silences d'ouverture et de fin).
 - **Défilement instantané** : la tête de lecture suit la souris image par image, même sur du H.264 long GOP (décodage matériel, réserve d'images libérée au repos).
@@ -72,7 +72,7 @@ Un panneau de discussion (Claude Code, API Anthropic, Ollama / LM Studio / OpenA
 
 - Les originaux ne sont jamais modifiés ; option « mettre l'original à la corbeille » après l'export.
 - **Visite guidée** : dix étapes au premier lancement, à rejouer depuis Aide ▸ Visite guidée ; le menu Aide donne aussi les raccourcis clavier.
-- Quatre langues (français, anglais, espagnol, italien), thèmes clair / sombre / auto, design Flat Round (surfaces mates, coins arrondis, accent bleu), mise à jour automatique.
+- Quatre langues (français, anglais, espagnol, italien), thèmes clair / sombre / auto, design Flat Round (surfaces mates, coins arrondis, accent ambre), mise à jour automatique.
 
 ## Pourquoi mSLICE ?
 
@@ -96,7 +96,7 @@ mSLICE est gratuit et open source, et je n'en tire aucun revenu. Derrière chaqu
 
 ## Documentation (PDF, FR | EN)
 
-Trois documents en double page bilingue (français à gauche, anglais à droite), avec captures de l'appli et schémas : [Conception](docs/pdf/mSLICE-conception-FR-EN.pdf) (principes, architecture, analyse, personnes et voix, dialogues, sécurité, mesures), [Interface](docs/pdf/mSLICE-interface-FR-EN.pdf) (design Flat Round, fenêtre, onglets, états) et [Documentation](docs/pdf/mSLICE-documentation-FR-EN.pdf) (guide d'utilisation). Three bilingual spread documents (French left, English right) with app captures and diagrams: Design, Interface and the user guide.
+Trois documents en double page bilingue (français à gauche, anglais à droite), avec captures de l'appli et schémas : [Conception](docs/pdf/mSLICE-conception-FR-EN.pdf) (principes, architecture, analyse, personnes et voix, dialogues, sécurité, mesures), [Interface](docs/pdf/mSLICE-interface-FR-EN.pdf) (design Flat Round, fenêtre, onglets, états) et [Documentation](docs/pdf/mSLICE-documentation-FR-EN.pdf) (guide d'utilisation). Une [Présentation](docs/pdf/mSLICE-presentation-FR-EN.pdf) et les guides [en français](docs/GUIDE_UTILISATEUR.md) et [in English](docs/USER_GUIDE_EN.md) complètent l'ensemble. Three bilingual spread documents (French left, English right) with app captures and diagrams: Design, Interface and the user guide.
 Pour les régénérer : `/Volumes/SKYRIM/TOOLS/DESIGN/Socle/pdf/generer.py docs/pdf-src` (modèle commun de Socle, avec un Chromium sans fenêtre ; les captures de l'appli, toutes en mode sombre, viennent de `docs/pdf-src/shots.py` et d'un film de démonstration généré, jamais d'un extrait protégé ; `docs/demo-src/` n'est pas dans le dépôt).
 
 ## Installation
