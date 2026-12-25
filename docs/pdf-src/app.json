@@ -11,5 +11,5 @@
   "icone": "../../assets/icon-1024.png",
   "img": "../img",
   "sortie": "../pdf",
-  "documents": ["conception", "interface", "documentation"]
+  "documents": ["conception", "interface", "documentation", "presentation"]
 }
