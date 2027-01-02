@@ -19,7 +19,11 @@ for f in Updater.swift UpdaterView.swift; do [ -f "/Volumes/OWC 6To/TAF/DEV/_TOO
 FF="$HOME/Library/Caches/mSLICE-ffmpeg/out/bin"
 
 rm -rf "${APP:?}" build
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Helpers" "$APP/Contents/PlugIns/FinderExt.appex/Contents/MacOS" build
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Helpers" build
+# L'édition de développement n'embarque pas l'extension Finder (FINDER=1 pour l'essayer) : macOS l'enregistre dès qu'on lance l'appli,
+# et elle apparaissait sous le même nom « mSLICE » que celle de l'appli installée.
+EXT="$APP/Contents/PlugIns/FinderExt.appex"; [ -n "${DEV:-}" ] && [ -z "${FINDER:-}" ] && EXT=""
+[ -n "$EXT" ] && mkdir -p "$EXT/Contents/MacOS"
 ARCHS=(arm64); [ -n "${UNIVERSAL:-}" ] && ARCHS=(arm64 x86_64)
 # noyau sans interface partagé avec le serveur MCP (mslice-mcp)
 CORE=(Sources/Tools.swift Sources/MediaInfo.swift Sources/Model.swift Sources/Exporter.swift Sources/L10n.swift Sources/L10nAgent.swift Sources/SessionStore.swift Sources/Silence.swift Sources/AgentCore.swift Sources/AgentBridge.swift Sources/Proxies.swift Sources/L10nFind.swift Sources/L10nDialogues.swift Sources/L10nPlural.swift Sources/L10nTour.swift Sources/Analysis/*.swift)
@@ -31,16 +35,16 @@ for arch in $ARCHS; do
 done
 if [ ${#ARCHS[@]} -gt 1 ]; then
   lipo -create build/mSLICE-arm64 build/mSLICE-x86_64 -output "$APP/Contents/MacOS/mSLICE"
-  lipo -create build/FinderExt-arm64 build/FinderExt-x86_64 -output "$APP/Contents/PlugIns/FinderExt.appex/Contents/MacOS/FinderExt"
+  [ -n "$EXT" ] && lipo -create build/FinderExt-arm64 build/FinderExt-x86_64 -output "$EXT/Contents/MacOS/FinderExt"
   lipo -create build/mslice-mcp-arm64 build/mslice-mcp-x86_64 -output "$APP/Contents/MacOS/mslice-mcp"
 else
-  cp build/mSLICE-arm64 "$APP/Contents/MacOS/mSLICE"; cp build/FinderExt-arm64 "$APP/Contents/PlugIns/FinderExt.appex/Contents/MacOS/FinderExt"
+  cp build/mSLICE-arm64 "$APP/Contents/MacOS/mSLICE"; [ -z "$EXT" ] || cp build/FinderExt-arm64 "$EXT/Contents/MacOS/FinderExt"
   cp build/mslice-mcp-arm64 "$APP/Contents/MacOS/mslice-mcp"
 fi
 cp "$FF/ffmpeg" "$FF/ffprobe" "$APP/Contents/Helpers/"
 
 sed -e "s/__ID__/$ID/g" -e "s/__NAME__/$NAME/g" -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD__/$BUILD/g" -e "s/__SCHEME__/$SCHEME/g" Resources/Info.plist > "$APP/Contents/Info.plist"
-sed -e "s/__ID__/$ID/g" -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD__/$BUILD/g" -e "s/__SCHEME__/$SCHEME/g" Resources/Finder-Info.plist > "$APP/Contents/PlugIns/FinderExt.appex/Contents/Info.plist"
+[ -z "$EXT" ] || sed -e "s/__ID__/$ID/g" -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD__/$BUILD/g" -e "s/__SCHEME__/$SCHEME/g" Resources/Finder-Info.plist > "$EXT/Contents/Info.plist"
 [ -f assets/mSLICE.icns ] && cp assets/mSLICE.icns "$APP/Contents/Resources/AppIcon.icns"
 for l in Resources/*.lproj; do cp -R "$l" "$APP/Contents/Resources/"; done
 cp -R Resources/fonts "$APP/Contents/Resources/"          # police très lisible (OFL)
@@ -56,7 +60,7 @@ rm -rf build
 SIGN="/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh"
 if [ -x "$SIGN" ]; then
   "$SIGN" "$APP"
-  SIGN_ENTITLEMENTS="$PWD/Resources/Finder.entitlements" SIGN_NO_DEEP=1 "$SIGN" "$APP/Contents/PlugIns/FinderExt.appex"
+  [ -z "$EXT" ] || SIGN_ENTITLEMENTS="$PWD/Resources/Finder.entitlements" SIGN_NO_DEEP=1 "$SIGN" "$EXT"
   SIGN_NO_DEEP=1 "$SIGN" "$APP"
 else codesign --force --deep -s - "$APP"; fi
 # l'édition de développement (dans le dossier du projet) ne doit pas s'ajouter à « Ouvrir avec » : on la désenregistre
